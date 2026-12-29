@@ -1,6 +1,57 @@
 const OPTIONS_NEED_URL = "OPTIONS_NEED_URL";
 const OPTIONS_NEED_HTTP = "OPTIONS_NEED_HTTP";
 const OPTIONS_NEED_KEY = "OPTIONS_NEED_KEY";
+const MAX_JIRA_CONFIGS = 5;
+const PROJECT_SLOTS = [
+  {
+    index: 1,
+    urlKey: "useURL",
+    projectKey: "useDefaultProject",
+    urlInput: "inputURL",
+    projectInput: "inputDefaultProject",
+    previewId: "ticketPreview",
+    errorId: "badOptions",
+  },
+  {
+    index: 2,
+    urlKey: "useSecondaryURL",
+    projectKey: "useSecondaryProject",
+    urlInput: "inputSecondaryURL",
+    projectInput: "inputSecondaryProject",
+    previewId: "ticketSecondaryPreview",
+    errorId: "badSecondaryOptions",
+  },
+  {
+    index: 3,
+    urlKey: "useURL3",
+    projectKey: "useProject3",
+    urlInput: "inputURL3",
+    projectInput: "inputProject3",
+    previewId: "ticketPreview3",
+    errorId: "badOptions3",
+    sectionId: "extraConfig3",
+  },
+  {
+    index: 4,
+    urlKey: "useURL4",
+    projectKey: "useProject4",
+    urlInput: "inputURL4",
+    projectInput: "inputProject4",
+    previewId: "ticketPreview4",
+    errorId: "badOptions4",
+    sectionId: "extraConfig4",
+  },
+  {
+    index: 5,
+    urlKey: "useURL5",
+    projectKey: "useProject5",
+    urlInput: "inputURL5",
+    projectInput: "inputProject5",
+    previewId: "ticketPreview5",
+    errorId: "badOptions5",
+    sectionId: "extraConfig5",
+  },
+];
 const RANKS = [
   "Explorer",
   "JIRA Opener",
@@ -25,10 +76,15 @@ const RANKS = [
   "Legendary Agile Archmage",
 ];
 
+function getProjectSlot(project_tracker_id) {
+  return PROJECT_SLOTS[project_tracker_id - 1];
+}
+
 function showErrorText(string, project_tracker_id) {
   removeError();
 
   var displayStatus = document.getElementById("status");
+  var slot = getProjectSlot(project_tracker_id);
 
   newContent = document.createElement("div");
   var newDiv = displayStatus.appendChild(newContent);
@@ -36,36 +92,17 @@ function showErrorText(string, project_tracker_id) {
 
   if (string === OPTIONS_NEED_URL) {
     newDiv.textContent = chrome.i18n.getMessage("errorOptionsUrl");
-    // Highlight the URL field
-    if (project_tracker_id == 1) {
-      document.getElementById("inputURL").classList.add("error");
-    } else {
-      document.getElementById("inputSecondaryURL").classList.add("error");
-    }
+    document.getElementById(slot.urlInput).classList.add("error");
   } else if (string === OPTIONS_NEED_HTTP) {
     newDiv.textContent = chrome.i18n.getMessage("errorOptionsHttp");
-    // Highlight the URL field
-    if (project_tracker_id == 1) {
-      document.getElementById("inputURL").classList.add("error");
-    } else {
-      document.getElementById("inputSecondaryURL").classList.add("error");
-    }
+    document.getElementById(slot.urlInput).classList.add("error");
   } else if (string === OPTIONS_NEED_KEY) {
     newDiv.textContent = chrome.i18n.getMessage("errorOptionsKey");
-    // Highlight the project field
-    if (project_tracker_id == 1) {
-      document.getElementById("inputDefaultProject").classList.add("error");
-    } else {
-      document.getElementById("inputSecondaryProject").classList.add("error");
-    }
+    document.getElementById(slot.projectInput).classList.add("error");
   }
 
   displayStatus.style.color = "red";
-  if (project_tracker_id == 1) {
-    setPreviewError("ticketPreview", "badOptions");
-  } else {
-    setPreviewError("ticketSecondaryPreview", "badSecondaryOptions");
-  }
+  setPreviewError(slot.errorId, slot.previewId);
 
   setTimeout(function () {
     newDiv.remove();
@@ -103,11 +140,9 @@ function setPreviewError(error_display_id, preview_id) {
   badOptionsText.classList.remove("hidden");
   setTicketPreview("N/A", "red", preview_id);
 
-  // Update preview section styling
-  if (preview_id === "ticketPreview") {
-    document.querySelector(".preview-section").classList.add("error");
-  } else if (preview_id === "ticketSecondaryPreview") {
-    document.querySelectorAll(".preview-section")[1].classList.add("error");
+  var previewElement = document.getElementById(preview_id);
+  if (previewElement) {
+    previewElement.closest(".preview-section").classList.add("error");
   }
 }
 
@@ -118,14 +153,12 @@ function setTicketPreview(string, color, element_id) {
 
   // Clear error messages and styling when preview is valid
   if (color === "green") {
-    if (element_id === "ticketPreview") {
-      document.getElementById("badOptions").classList.add("hidden");
-      document.querySelector(".preview-section").classList.remove("error");
-    } else if (element_id === "ticketSecondaryPreview") {
-      document.getElementById("badSecondaryOptions").classList.add("hidden");
-      document
-        .querySelectorAll(".preview-section")[1]
-        .classList.remove("error");
+    var slot = PROJECT_SLOTS.find(function (projectSlot) {
+      return projectSlot.previewId === element_id;
+    });
+    if (slot) {
+      document.getElementById(slot.errorId).classList.add("hidden");
+      ticketPreview.closest(".preview-section").classList.remove("error");
     }
   }
 }
@@ -143,8 +176,8 @@ function sanitizeURL(element_id, project_tracker_id) {
     }
   }
 
-  // rule set 2
-  if (project_tracker_id == 2) {
+  // optional slots 2-5
+  if (project_tracker_id >= 2) {
     if (!isBlank(input_url) && !checkHttp(input_url)) {
       showErrorText(OPTIONS_NEED_HTTP, project_tracker_id);
     }
@@ -187,8 +220,8 @@ function sanitizeProject(element_id, project_tracker_id) {
     return sanitized_project[0].toUpperCase();
   }
 
-  //rule set 2
-  if (project_tracker_id == 2 && !isBlank(input_default_project)) {
+  // optional slots 2-5
+  if (project_tracker_id >= 2 && !isBlank(input_default_project)) {
     if (isNumberAtStart(input_default_project)) {
       showErrorText(OPTIONS_NEED_KEY, project_tracker_id);
     }
@@ -216,6 +249,10 @@ function save_options() {
   let input_default_project = sanitizeProject("inputDefaultProject", 1);
   let input_secondary_url = sanitizeURL("inputSecondaryURL", 2);
   let input_secondary_project = sanitizeProject("inputSecondaryProject", 2);
+  let extra_slot_values = {};
+  for (let slotIndex = 3; slotIndex <= MAX_JIRA_CONFIGS; slotIndex++) {
+    extra_slot_values[slotIndex] = getOptionalSlotValues(slotIndex);
+  }
   // var input_language = document.getElementById("inputLanguageOptions").value;
   let input_world_clock = document.getElementById("worldClock").checked;
   let input_work_hours = document.getElementById("workHours").checked;
@@ -238,10 +275,13 @@ function save_options() {
     "secondaryProjectTextColor"
   ).value;
 
-  // set tracker to 1 if either secondary option is empty
-  if (input_secondary_url == null || input_secondary_project == null) {
-    chrome.storage.sync.set({ useProjectTracker: 1 }, function () {});
-  }
+  let saved_slot_values = {
+    1: { url: input_url, project: input_default_project },
+    2: { url: input_secondary_url, project: input_secondary_project },
+    3: extra_slot_values[3],
+    4: extra_slot_values[4],
+    5: extra_slot_values[5],
+  };
 
   // Get work hours settings
   let work_hours_settings = {
@@ -289,6 +329,12 @@ function save_options() {
       useDefaultProject: input_default_project,
       useSecondaryURL: input_secondary_url,
       useSecondaryProject: input_secondary_project,
+      useURL3: extra_slot_values[3].url,
+      useProject3: extra_slot_values[3].project,
+      useURL4: extra_slot_values[4].url,
+      useProject4: extra_slot_values[4].project,
+      useURL5: extra_slot_values[5].url,
+      useProject5: extra_slot_values[5].project,
       useWorldClock: input_world_clock,
       useWorkHours: input_work_hours,
       workHoursSettings: work_hours_settings,
@@ -304,6 +350,18 @@ function save_options() {
       // useLanguage: input_language,
     },
     function () {
+      chrome.storage.sync.get({ useProjectTracker: 1 }, function (items) {
+        let currentTracker = Number(items.useProjectTracker) || 1;
+        let currentSlot = saved_slot_values[currentTracker];
+        if (
+          currentTracker !== 1 &&
+          (!currentSlot ||
+            isBlank(currentSlot.url || "") ||
+            currentSlot.project == null)
+        ) {
+          chrome.storage.sync.set({ useProjectTracker: 1 }, function () {});
+        }
+      });
       // Update status to let user know options were saved.
       showSuccessText();
       restore_options();
@@ -315,10 +373,12 @@ function save_options() {
 // stored in chrome.storage.
 // Defined values are defaults.
 function restore_options() {
-  var badOptionsText = document.getElementById("badOptions");
-  var badSecondaryOptionsText = document.getElementById("badSecondaryOptions");
-  badOptionsText.classList.add("hidden");
-  badSecondaryOptionsText.classList.add("hidden");
+  PROJECT_SLOTS.forEach(function (slot) {
+    var badOptionsText = document.getElementById(slot.errorId);
+    if (badOptionsText) {
+      badOptionsText.classList.add("hidden");
+    }
+  });
 
   // Clear error styling from preview sections
   document.querySelectorAll(".preview-section").forEach((section) => {
@@ -326,12 +386,7 @@ function restore_options() {
   });
 
   // Clear error highlighting from input fields
-  const inputFields = [
-    "inputURL",
-    "inputDefaultProject",
-    "inputSecondaryURL",
-    "inputSecondaryProject",
-  ];
+  const inputFields = getAllProjectInputIds();
 
   inputFields.forEach((fieldId) => {
     const field = document.getElementById(fieldId);
@@ -373,6 +428,12 @@ function restore_options() {
       useSecondaryProjectTextColor: "#ffffff",
       useSecondaryURL: "",
       useSecondaryProject: "",
+      useURL3: "",
+      useProject3: "",
+      useURL4: "",
+      useProject4: "",
+      useURL5: "",
+      useProject5: "",
       useProjectTracker: 1,
     },
     function (items) {
@@ -383,6 +444,7 @@ function restore_options() {
         items.useSecondaryURL;
       document.getElementById("inputSecondaryProject").value =
         items.useSecondaryProject;
+      restoreExtraJiraConfigs(items);
       document.getElementById("worldClock").checked = items.useWorldClock;
       document.getElementById("workHours").checked = items.useWorkHours;
       document.getElementById("fiscalQuarter").checked = items.useFiscalQuarter;
@@ -408,14 +470,21 @@ function restore_options() {
       );
 
       // don't display preview if secondary is not set.
-      if (items.useSecondaryURL != null && items.useSecondaryProject != null) {
+      if (
+        !isBlank(items.useSecondaryURL || "") &&
+        !isBlank(items.useSecondaryProject || "")
+      ) {
         //secondary project preview
         setTicketPreview(
           items.useSecondaryURL + "/browse/" + items.useSecondaryProject,
           "green",
           "ticketSecondaryPreview"
         );
+      } else {
+        setTicketPreview("", "green", "ticketSecondaryPreview");
       }
+
+      restoreExtraJiraPreviews(items);
 
       // Restore work hours settings
       if (items.workHoursSettings) {
@@ -518,15 +587,11 @@ document.addEventListener("DOMContentLoaded", restore_options);
 window.onload = function () {
   document.getElementById("save").addEventListener("click", save_options);
   document.getElementById("resetColors").addEventListener("click", resetColors);
+  initJiraConfigControls();
   initScrollIndicator();
 
   // Add event listeners to clear error highlighting when user starts typing
-  const inputFields = [
-    "inputURL",
-    "inputDefaultProject",
-    "inputSecondaryURL",
-    "inputSecondaryProject",
-  ];
+  const inputFields = getAllProjectInputIds();
 
   inputFields.forEach((fieldId) => {
     const field = document.getElementById(fieldId);
@@ -735,4 +800,194 @@ function resetTimezoneHours(timezone) {
       endInput.style.backgroundColor = "#ffffff";
     }, 500);
   }
+}
+
+function getAllProjectInputIds() {
+  var inputIds = [];
+  PROJECT_SLOTS.forEach(function (slot) {
+    inputIds.push(slot.urlInput);
+    inputIds.push(slot.projectInput);
+  });
+  return inputIds;
+}
+
+function getOptionalSlotValues(slotIndex) {
+  var slot = getProjectSlot(slotIndex);
+  var section = slot.sectionId
+    ? document.getElementById(slot.sectionId)
+    : null;
+
+  if (section && section.classList.contains("hidden")) {
+    return { url: "", project: null };
+  }
+
+  return {
+    url: sanitizeURL(slot.urlInput, slotIndex),
+    project: sanitizeProject(slot.projectInput, slotIndex),
+  };
+}
+
+function isExtraConfigVisible(slotIndex) {
+  var slot = getProjectSlot(slotIndex);
+  var section = document.getElementById(slot.sectionId);
+  return section && !section.classList.contains("hidden");
+}
+
+function setExtraConfigVisible(slotIndex, isVisible) {
+  var slot = getProjectSlot(slotIndex);
+  var section = document.getElementById(slot.sectionId);
+  if (!section) {
+    return;
+  }
+
+  if (isVisible) {
+    section.classList.remove("hidden");
+  } else {
+    section.classList.add("hidden");
+  }
+}
+
+function clearSlotFields(slotIndex) {
+  var slot = getProjectSlot(slotIndex);
+  document.getElementById(slot.urlInput).value = "";
+  document.getElementById(slot.projectInput).value = "";
+  document.getElementById(slot.urlInput).classList.remove("error");
+  document.getElementById(slot.projectInput).classList.remove("error");
+  document.getElementById(slot.errorId).classList.add("hidden");
+  setTicketPreview("", "green", slot.previewId);
+}
+
+function updateSlotPreview(slotIndex) {
+  var slot = getProjectSlot(slotIndex);
+  var urlValue = document.getElementById(slot.urlInput).value;
+  var projectValue = document.getElementById(slot.projectInput).value;
+
+  if (!isBlank(urlValue) && !isBlank(projectValue)) {
+    setTicketPreview(urlValue + "/browse/" + projectValue, "green", slot.previewId);
+  } else {
+    setTicketPreview("", "green", slot.previewId);
+  }
+}
+
+function getVisibleExtraSlots() {
+  var visibleSlots = [];
+  for (let slotIndex = 3; slotIndex <= MAX_JIRA_CONFIGS; slotIndex++) {
+    if (isExtraConfigVisible(slotIndex)) {
+      visibleSlots.push(slotIndex);
+    }
+  }
+  return visibleSlots;
+}
+
+function updateAddJiraConfigVisibility() {
+  var addSection = document.getElementById("addJiraConfigSection");
+  if (!addSection) {
+    return;
+  }
+
+  if (getVisibleExtraSlots().length >= 3) {
+    addSection.classList.add("hidden");
+  } else {
+    addSection.classList.remove("hidden");
+  }
+}
+
+function addJiraConfig() {
+  for (let slotIndex = 3; slotIndex <= MAX_JIRA_CONFIGS; slotIndex++) {
+    if (!isExtraConfigVisible(slotIndex)) {
+      setExtraConfigVisible(slotIndex, true);
+      break;
+    }
+  }
+  updateAddJiraConfigVisibility();
+}
+
+function removeJiraConfig(removedSlot) {
+  var remainingValues = [];
+
+  for (let slotIndex = 3; slotIndex <= MAX_JIRA_CONFIGS; slotIndex++) {
+    if (isExtraConfigVisible(slotIndex) && slotIndex !== removedSlot) {
+      remainingValues.push({
+        url: document.getElementById(getProjectSlot(slotIndex).urlInput).value,
+        project: document.getElementById(getProjectSlot(slotIndex).projectInput)
+          .value,
+      });
+    }
+  }
+
+  for (let slotIndex = 3; slotIndex <= MAX_JIRA_CONFIGS; slotIndex++) {
+    clearSlotFields(slotIndex);
+    setExtraConfigVisible(slotIndex, false);
+  }
+
+  remainingValues.forEach(function (slotValues, index) {
+    var slotIndex = index + 3;
+    var slot = getProjectSlot(slotIndex);
+    setExtraConfigVisible(slotIndex, true);
+    document.getElementById(slot.urlInput).value = slotValues.url;
+    document.getElementById(slot.projectInput).value = slotValues.project;
+    updateSlotPreview(slotIndex);
+  });
+
+  updateAddJiraConfigVisibility();
+}
+
+function restoreExtraJiraConfigs(items) {
+  var highestFilledSlot = 2;
+
+  for (let slotIndex = 3; slotIndex <= MAX_JIRA_CONFIGS; slotIndex++) {
+    var slot = getProjectSlot(slotIndex);
+    var urlValue = items[slot.urlKey] || "";
+    var projectValue = items[slot.projectKey] || "";
+    document.getElementById(slot.urlInput).value = urlValue;
+    document.getElementById(slot.projectInput).value = projectValue;
+
+    if (!isBlank(urlValue) || !isBlank(projectValue)) {
+      highestFilledSlot = slotIndex;
+    }
+  }
+
+  for (let slotIndex = 3; slotIndex <= MAX_JIRA_CONFIGS; slotIndex++) {
+    if (slotIndex <= highestFilledSlot) {
+      setExtraConfigVisible(slotIndex, true);
+    } else {
+      clearSlotFields(slotIndex);
+      setExtraConfigVisible(slotIndex, false);
+    }
+  }
+
+  updateAddJiraConfigVisibility();
+}
+
+function restoreExtraJiraPreviews(items) {
+  for (let slotIndex = 3; slotIndex <= MAX_JIRA_CONFIGS; slotIndex++) {
+    var slot = getProjectSlot(slotIndex);
+    var urlValue = items[slot.urlKey] || "";
+    var projectValue = items[slot.projectKey] || "";
+
+    if (!isBlank(urlValue) && !isBlank(projectValue)) {
+      setTicketPreview(
+        urlValue + "/browse/" + projectValue,
+        "green",
+        slot.previewId
+      );
+    } else {
+      setTicketPreview("", "green", slot.previewId);
+    }
+  }
+}
+
+function initJiraConfigControls() {
+  var addButton = document.getElementById("addJiraConfig");
+  if (addButton) {
+    addButton.addEventListener("click", addJiraConfig);
+  }
+
+  document.querySelectorAll(".remove-config-button").forEach(function (button) {
+    button.addEventListener("click", function () {
+      removeJiraConfig(Number(this.getAttribute("data-slot")));
+    });
+  });
+
+  updateAddJiraConfigVisibility();
 }

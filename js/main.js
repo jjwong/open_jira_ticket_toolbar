@@ -137,18 +137,94 @@ function sanitizeTicketOnly(userInput) {
   }
 }
 
+function isEmptyProjectValue(value) {
+  return (
+    value == null || (typeof value === "string" && value.trim().length === 0)
+  );
+}
+
+function getProjectSlotConfig(items, tracker) {
+  const slot = Number(tracker) || 1;
+
+  if (slot === 2) {
+    return {
+      url: items.useSecondaryURL,
+      project: items.useSecondaryProject,
+    };
+  }
+  if (slot === 3) {
+    return {
+      url: items.useURL3,
+      project: items.useProject3,
+    };
+  }
+  if (slot === 4) {
+    return {
+      url: items.useURL4,
+      project: items.useProject4,
+    };
+  }
+  if (slot === 5) {
+    return {
+      url: items.useURL5,
+      project: items.useProject5,
+    };
+  }
+
+  return {
+    url: items.useURL,
+    project: items.useDefaultProject,
+  };
+}
+
+function isProjectSlotConfigured(items, tracker) {
+  const slotConfig = getProjectSlotConfig(items, tracker);
+  return (
+    !isEmptyProjectValue(slotConfig.url) &&
+    !isEmptyProjectValue(slotConfig.project)
+  );
+}
+
+function getConfiguredProjectSlots(items) {
+  const configuredSlots = [];
+
+  for (let slot = 1; slot <= 5; slot++) {
+    if (isProjectSlotConfigured(items, slot)) {
+      configuredSlots.push(slot);
+    }
+  }
+
+  return configuredSlots;
+}
+
+function getNextConfiguredProjectSlot(items, currentTracker) {
+  const configuredSlots = getConfiguredProjectSlots(items);
+  if (configuredSlots.length === 0) {
+    return 1;
+  }
+
+  const currentSlot = Number(currentTracker) || 1;
+  const currentIndex = configuredSlots.indexOf(currentSlot);
+  if (currentIndex === -1) {
+    return configuredSlots[0];
+  }
+
+  return configuredSlots[(currentIndex + 1) % configuredSlots.length];
+}
+
 function openNewTicket(ticket, sourceType) {
   chrome.storage.sync.get(function (items) {
     const PROJECT_SELECTED = items.useProjectTracker;
     const ALLOW_UNDERSCORES = items.useAllowUnderscores;
+    const selectedSlot = getProjectSlotConfig(items, PROJECT_SELECTED);
 
-    let USER_HOST_URL = items.useURL;
-    let DEFAULT_PROJECT = items.useDefaultProject;
+    let USER_HOST_URL = selectedSlot.url;
+    let DEFAULT_PROJECT = selectedSlot.project;
 
-    if (PROJECT_SELECTED == 2) {
-      USER_HOST_URL = items.useSecondaryURL;
-      DEFAULT_PROJECT = items.useSecondaryProject;
-    } else {
+    if (
+      isEmptyProjectValue(USER_HOST_URL) ||
+      isEmptyProjectValue(DEFAULT_PROJECT)
+    ) {
       USER_HOST_URL = items.useURL;
       DEFAULT_PROJECT = items.useDefaultProject;
     }
@@ -252,4 +328,8 @@ export {
   sanitizeTicketWithUnderscores,
   sanitizeTicketOnly,
   formTicketURL,
+  getProjectSlotConfig,
+  isProjectSlotConfigured,
+  getConfiguredProjectSlots,
+  getNextConfiguredProjectSlot,
 };

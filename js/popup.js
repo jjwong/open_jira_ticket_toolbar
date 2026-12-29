@@ -1,4 +1,11 @@
-import { openNewTicket, sanitizeTicket, formTicketURL } from "./main.js";
+import {
+  openNewTicket,
+  sanitizeTicket,
+  formTicketURL,
+  getProjectSlotConfig,
+  getConfiguredProjectSlots,
+  getNextConfiguredProjectSlot,
+} from "./main.js";
 
 /*eslint-env es6*/
 const form = document.getElementById("ticket-form");
@@ -35,58 +42,40 @@ function displayError(error_type) {
   throw "invalid";
 }
 
-function displayDefaultTicket() {
+function displayProjectTicket(tracker) {
   chrome.storage.sync.get(function (items) {
     let display = document.getElementById("toggleProject");
-
-    // disable button look if there is no secondary
-    if (isEmpty(items.useSecondaryURL) || isEmpty(items.useSecondaryProject)) {
-      display.disabled = true;
-    }
+    const configuredSlots = getConfiguredProjectSlots(items);
+    let selectedTracker = Number(tracker) || 1;
+    let slotConfig = getProjectSlotConfig(items, selectedTracker);
 
     if (display === null) {
       console.log("ERROR: Unable to find display ticket.");
       displayError(ERROR_MISSING);
-    } else {
-      if (
-        isEmpty(items.useDefaultProject) ||
-        isEmpty(items.useDefaultProject)
-      ) {
-        displayError(ERROR_NO_DEFAULT_SET);
-      } else {
-        display.innerText = items.useDefaultProject;
-        display.className = "glow-on-hover primary-project";
-        loadButtonColors(); // Reload colors when switching to primary project
-        let inputBox = document.getElementById("ticket");
-        inputBox.placeholder = chrome.i18n.getMessage("enterTicketID");
-      }
     }
-  }); //end sync
-} //end displayDefaultTicket
 
-// derived from displayDefaultTicket
-function displaySecondaryTicket() {
-  chrome.storage.sync.get(function (items) {
-    let display = document.getElementById("toggleProject");
-    if (display === null) {
-      console.log("ERROR: Unable to find display ticket.");
-      displayError(ERROR_MISSING);
+    display.disabled = configuredSlots.length < 2;
+
+    if (isEmpty(slotConfig.url) || isEmpty(slotConfig.project)) {
+      selectedTracker = configuredSlots[0] || 1;
+      slotConfig = getProjectSlotConfig(items, selectedTracker);
+      chrome.storage.sync.set({ useProjectTracker: selectedTracker }, function () {});
+    }
+
+    if (isEmpty(slotConfig.project)) {
+      displayError(ERROR_NO_DEFAULT_SET);
     } else {
-      if (
-        isEmpty(items.useSecondaryProject) ||
-        isEmpty(items.useSecondaryProject)
-      ) {
-        displayError(ERROR_NO_DEFAULT_SET);
-      } else {
-        display.innerText = items.useSecondaryProject;
-        display.className = "glow-on-hover secondary-project";
-        loadButtonColors(); // Reload colors when switching to secondary project
-        let inputBox = document.getElementById("ticket");
-        inputBox.placeholder = chrome.i18n.getMessage("enterTicketID");
-      }
+      display.innerText = slotConfig.project;
+      display.className =
+        selectedTracker === 1
+          ? "glow-on-hover primary-project"
+          : "glow-on-hover secondary-project";
+      loadButtonColors();
+      let inputBox = document.getElementById("ticket");
+      inputBox.placeholder = chrome.i18n.getMessage("enterTicketID");
     }
   }); //end sync
-} //end displaySecondaryTicket
+} //end displayProjectTicket
 
 async function retrieveHistory() {
   // Set default useHistory if undefined
@@ -94,17 +83,22 @@ async function retrieveHistory() {
     {
       userHistory: [],
       useURL: "default",
+      useDefaultProject: "",
       useSecondaryURL: "",
+      useSecondaryProject: "",
+      useURL3: "",
+      useProject3: "",
+      useURL4: "",
+      useProject4: "",
+      useURL5: "",
+      useProject5: "",
       favoritesList: [],
       useProjectTracker: 1,
     },
     function (items) {
       let historyStorage = items.userHistory;
-      let userHostURL = items.useURL;
-
-      if (items.useProjectTracker == 2) {
-        userHostURL = items.useSecondaryURL;
-      }
+      let slotConfig = getProjectSlotConfig(items, items.useProjectTracker);
+      let userHostURL = isEmpty(slotConfig.url) ? items.useURL : slotConfig.url;
 
       buildHistoryList(userHostURL, ...historyStorage);
     }
@@ -427,34 +421,37 @@ function handleProject() {
     {
       useProjectTracker: 1,
       useURL: "",
+      useDefaultProject: "",
       useSecondaryURL: "",
       useSecondaryProject: "",
+      useURL3: "",
+      useProject3: "",
+      useURL4: "",
+      useProject4: "",
+      useURL5: "",
+      useProject5: "",
     },
     function (result) {
-      let useProjectTracker = result.useProjectTracker;
-      let useURL = result.useURL;
-      let useSecondaryURL = result.useSecondaryURL;
-      let useSecondaryProject = result.useSecondaryProject;
+      const configuredSlots = getConfiguredProjectSlots(result);
+      const currentTracker = Number(result.useProjectTracker) || 1;
+      const currentSlot = getProjectSlotConfig(result, currentTracker);
 
-      if (isEmpty(useSecondaryURL) || isEmpty(useSecondaryProject)) {
-        // should never reach here, but if there is an odd state, refresh the display
-        displayDefaultTicket();
+      if (configuredSlots.length < 2) {
+        displayProjectTicket(1);
         clearHistory();
         retrieveHistory();
-        // if there is a bad state, let us know to debug.
-        console.log("No secondary project set, go to options to set.");
+        console.log("Need at least two configured projects to toggle.");
       } else {
-        // intention is to swap useProjectTracker id so you can toggle when calling this
-        if (useProjectTracker == 1) {
-          chrome.storage.sync.set({ useProjectTracker: 2 }, function () {});
-          displaySecondaryTicket();
-        } else {
-          chrome.storage.sync.set({ useProjectTracker: 1 }, function () {});
-          displayDefaultTicket();
-        }
+        const nextTracker = getNextConfiguredProjectSlot(
+          result,
+          currentTracker
+        );
+        const nextSlot = getProjectSlotConfig(result, nextTracker);
 
-        // reset the history view if the URLs are different after toggling
-        if (useURL != useSecondaryURL) {
+        chrome.storage.sync.set({ useProjectTracker: nextTracker }, function () {});
+        displayProjectTicket(nextTracker);
+
+        if (currentSlot.url != nextSlot.url) {
           clearHistory();
           retrieveHistory();
         }
@@ -465,13 +462,7 @@ function handleProject() {
 
 function initDisplayProject() {
   chrome.storage.sync.get({ useProjectTracker: 1 }, function (result) {
-    let useProjectTracker = result.useProjectTracker;
-
-    if (useProjectTracker == 1) {
-      displayDefaultTicket();
-    } else {
-      displaySecondaryTicket();
-    }
+    displayProjectTicket(result.useProjectTracker);
   }); //end get sync
 }
 

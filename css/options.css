@@ -163,10 +163,85 @@ input[type="text"]::placeholder {
 }
 
 #inputDefaultProject,
-#inputSecondaryProject {
+#inputSecondaryProject,
+#inputProject3,
+#inputProject4,
+#inputProject5 {
   text-transform: uppercase;
   font-weight: 600;
   letter-spacing: 0.5px;
+}
+
+.extra-jira-config.hidden,
+.add-config-section.hidden {
+  display: none;
+}
+
+.section-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.section-header-row .section-title {
+  margin-bottom: 0;
+}
+
+.add-config-section {
+  margin-bottom: 16px;
+}
+
+.add-config-button {
+  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+  color: #ffffff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.add-config-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.3);
+}
+
+.add-config-button:active {
+  transform: translateY(0);
+}
+
+.add-config-hint {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.remove-config-button {
+  background: #ef4444;
+  color: #ffffff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.remove-config-button:hover {
+  background: #dc2626;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.remove-config-button:active {
+  transform: translateY(0);
 }
 
 /* Preview Sections */

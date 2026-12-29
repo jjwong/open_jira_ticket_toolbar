@@ -130,5 +130,29 @@
     "optionsResetButton": {
         "message": "Reset",
         "description": "Text for the reset button in work hours configuration"
+    },
+    "optionsAddJiraConfigButton": {
+        "message": "Add JIRA Configuration",
+        "description": "Button to add another JIRA configuration"
+    },
+    "optionsAddJiraConfigHint": {
+        "message": "You can add up to 3 more JIRA configurations.",
+        "description": "Hint text under the add JIRA configuration button"
+    },
+    "optionsRemoveJiraConfigButton": {
+        "message": "Remove",
+        "description": "Button to remove an extra JIRA configuration"
+    },
+    "optionsJiraConfig3Title": {
+        "message": "JIRA Configuration 3",
+        "description": "Title for the third JIRA configuration section"
+    },
+    "optionsJiraConfig4Title": {
+        "message": "JIRA Configuration 4",
+        "description": "Title for the fourth JIRA configuration section"
+    },
+    "optionsJiraConfig5Title": {
+        "message": "JIRA Configuration 5",
+        "description": "Title for the fifth JIRA configuration section"
     }
 }

@@ -11,7 +11,7 @@
 Simple Chrome extension that will allow a user to search for JIRA tickets via the provided toolbar. Toggle between JIRA instances and review your previously searched tickets.
 
 ## Bonus Features
-* Supports 2 JIRA projects or instances
+* Supports up to 5 JIRA projects or instances
 * Enable World Map display in toolbar
 * Enable Fiscal Quarter Calendar display in toolbar
 

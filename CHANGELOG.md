@@ -1,4 +1,8 @@
 # Changelog
+* 3.4.0
+	* Support up to 5 JIRA configurations
+	* Cycle the toolbar toggle through every configured project
+	* Add and remove extra JIRA configurations from options
 * 3.3.1
 	* Add opera support
 * 3.3.0
