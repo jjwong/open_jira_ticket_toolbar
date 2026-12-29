@@ -43,6 +43,10 @@ describe("main.js", function () {
       expect(sanitizeTicket("core-1234")).toEqual("CORE-1234");
     });
 
+    it("should treat an en dash as a regular hyphen", () => {
+      expect(sanitizeTicket("GTB–123")).toEqual("GTB-123");
+    });
+
     it("should accept input with spaces and return default project", () => {
       expect(sanitizeTicket("core- 1")).toEqual("1");
       expect(sanitizeTicket("core -12")).toEqual("12");

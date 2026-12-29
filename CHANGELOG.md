@@ -1,4 +1,7 @@
 # Changelog
+* 3.4.1
+	* Treat an en dash in a ticket key as a regular hyphen
+	* Fix Sydney clock label
 * 3.4.0
 	* Support up to 5 JIRA configurations
 	* Cycle the toolbar toggle through every configured project

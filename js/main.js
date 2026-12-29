@@ -27,6 +27,8 @@ function sanitizeTicket(userInput) {
 
   // Trim and uppercase user input
   let cleanUserInput = userInput.toString().toUpperCase().trim();
+  // Treat en dash as a regular hyphen so GTB–123 stays GTB-123
+  cleanUserInput = cleanUserInput.replace(/\u2013/g, "-");
 
   const fullTicketWithNumberRegex = new RegExp(
     "[A-Z]*\\d*[A-Z]{1,}\\d{0,2}[A-Z]{0,2}-\\d+",
@@ -74,6 +76,8 @@ function sanitizeTicketWithUnderscores(userInput) {
 
   // Trim and uppercase user input
   let cleanUserInput = userInput.toString().toUpperCase().trim();
+  // Treat en dash as a regular hyphen so GTB–123 stays GTB-123
+  cleanUserInput = cleanUserInput.replace(/\u2013/g, "-");
 
   // Simple and direct regex for full tickets with underscores
   const fullTicketWithUnderscoresRegex = new RegExp("([A-Z0-9_]+-\\d+)", "i");
