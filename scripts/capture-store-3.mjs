@@ -1,8 +1,8 @@
+import { spawn } from "node:child_process";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import puppeteer from "puppeteer-core";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const chromePath = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
@@ -29,16 +29,31 @@ const server = http.createServer((req, res) => {
 
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const port = server.address().port;
-const browser = await puppeteer.launch({
-  executablePath: chromePath,
-  headless: true,
-});
-const page = await browser.newPage();
-await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });
-await page.goto(`http://127.0.0.1:${port}/screenshots/harness/store-3.html`, { waitUntil: "networkidle0" });
-await new Promise((resolve) => setTimeout(resolve, 300));
 const file = path.join(root, "screenshots", "store-3.png");
-await page.screenshot({ path: file, type: "png" });
-console.log("wrote", file);
-await browser.close();
+
+await new Promise((resolve, reject) => {
+  const chrome = spawn(
+    chromePath,
+    [
+      "--headless=new",
+      "--disable-gpu",
+      "--hide-scrollbars",
+      "--window-size=1280,800",
+      `--screenshot=${file}`,
+      "--virtual-time-budget=3000",
+      `http://127.0.0.1:${port}/screenshots/harness/store-3.html`,
+    ],
+    { stdio: "inherit" }
+  );
+  chrome.on("error", reject);
+  chrome.on("exit", (code) => {
+    if (code === 0) {
+      console.log("wrote", file);
+      resolve();
+      return;
+    }
+    reject(new Error(`Chrome screenshot failed with exit ${code}`));
+  });
+});
+
 server.close();
