@@ -130,5 +130,43 @@
     "optionsResetButton": {
         "message": "Zurücksetzen",
         "description": "Text für den Reset-Button in der Arbeitszeiten-Konfiguration"
+    },
+    "extName": {
+        "message": "Open JIRA Ticket",
+        "description": "extName"
+    },
+    "extDescription": {
+        "message": "123 eingeben, PROJ-123 öffnen. Jira-Tickets über die Symbolleiste oder Adressleiste öffnen, für bis zu 5 Projekte oder Jira-Sites.",
+        "description": "extDescription"
+    },
+    "setupFirst": {
+        "message": "Richten Sie zuerst Ihre Jira-Site ein.",
+        "description": "setupFirst"
+    },
+    "previewOpen": {
+        "message": "$TICKET$ auf $HOST$ öffnen",
+        "description": "previewOpen",
+        "placeholders": {
+            "ticket": {
+                "content": "$1",
+                "example": "STACK-123"
+            },
+            "host": {
+                "content": "$2",
+                "example": "example.atlassian.net"
+            }
+        }
+    },
+    "errorOptionsUnderscore": {
+        "message": "Aktivieren Sie Unterstriche in Projektschlüsseln, um diesen Projektschlüssel zu verwenden.",
+        "description": "errorOptionsUnderscore"
+    },
+    "reviewPromptLink": {
+        "message": "Bewertung abgeben",
+        "description": "reviewPromptLink"
+    },
+    "reviewPromptDismiss": {
+        "message": "Schließen",
+        "description": "reviewPromptDismiss"
     }
 }

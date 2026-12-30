@@ -1,30 +1,51 @@
 import {
-  openNewTicket,
-  sanitizeTicket,
-  formTicketURL,
   getProjectSlotConfig,
   getConfiguredProjectSlots,
   getNextConfiguredProjectSlot,
+  historyEntries,
+  historyHref,
+  previewTicket,
+  submitTicket,
 } from "./main.js";
 
 /*eslint-env es6*/
 const form = document.getElementById("ticket-form");
 const inputTicket = document.getElementById("ticket");
 const statusMessage = document.getElementById("status");
+const ticketPreview = document.getElementById("ticket-preview");
 const ERROR_INVALID = "INVALID";
 const ERROR_NO_DEFAULT_SET = "NO_DEFAULT";
 const ERROR_MISSING = "MISSING";
 
 async function handleFormSubmit(event) {
   event.preventDefault();
-
-  const SANITIZED_TICKET = sanitizeTicket(inputTicket.value);
-  // Error display should only show up at the toolbar level
-  if (SANITIZED_TICKET === "invalid ticket") {
-    displayError(ERROR_INVALID);
+  const result = await submitTicket(inputTicket.value, "popup");
+  showPreview(result);
+  if (result.status === "ok") {
+    clearHistory();
+    retrieveHistory();
+    maybeShowReviewPrompt();
   }
+}
 
-  openNewTicket(SANITIZED_TICKET);
+function showPreview(result) {
+  if (!ticketPreview) {
+    return;
+  }
+  if (!result || result.status === "empty" || (!inputTicket.value.trim() && result.status !== "setup")) {
+    ticketPreview.hidden = true;
+    ticketPreview.textContent = "";
+    return;
+  }
+  ticketPreview.hidden = false;
+  ticketPreview.textContent = result.message;
+  ticketPreview.className =
+    result.status === "ok" ? "ticket-preview" : "ticket-preview error";
+}
+
+async function updatePreview() {
+  const result = await previewTicket(inputTicket.value, "popup");
+  showPreview(result);
 }
 
 function displayError(error_type) {
@@ -63,7 +84,7 @@ function displayProjectTicket(tracker) {
     }
 
     if (isEmpty(slotConfig.project)) {
-      displayError(ERROR_NO_DEFAULT_SET);
+      updatePreview();
     } else {
       display.innerText = slotConfig.project;
       display.className =
@@ -96,11 +117,10 @@ async function retrieveHistory() {
       useProjectTracker: 1,
     },
     function (items) {
-      let historyStorage = items.userHistory;
       let slotConfig = getProjectSlotConfig(items, items.useProjectTracker);
       let userHostURL = isEmpty(slotConfig.url) ? items.useURL : slotConfig.url;
 
-      buildHistoryList(userHostURL, ...historyStorage);
+      buildHistoryList(userHostURL, historyEntries(items.userHistory));
     }
   ); //end get sync
 } //end retrieveHistory
@@ -122,17 +142,17 @@ function clearStatusMessage() {
   statusMessage.textContent = "";
 }
 
-function buildHistoryList(userHostURL, ...tickets) {
+function buildHistoryList(userHostURL, entries) {
   let historyList = document.getElementById("historyList");
   let r = 1;
 
-  let rows = tickets.map((ticketID) => {
-    let ticketURL = formTicketURL(userHostURL, ticketID);
+  let rows = entries.map((entry) => {
+    let ticketURL = historyHref(entry, userHostURL);
     let li = document.createElement("li");
     let a = document.createElement("a");
     a.setAttribute("href", ticketURL);
     a.target = "_blank";
-    a.textContent = ticketID;
+    a.textContent = entry.ticket;
     li.appendChild(a);
     li.setAttribute("tabindex", r);
     r++;
@@ -152,6 +172,7 @@ function clearHistory() {
 
 window.addEventListener("load", function () {
   window.addEventListener("submit", handleFormSubmit);
+  inputTicket.addEventListener("input", updatePreview);
   initDisplayProject();
   toggleProject();
   retrieveHistory();
@@ -162,7 +183,56 @@ window.addEventListener("load", function () {
   checkOptionsLinkPreference();
   initOptionsLink();
   loadButtonColors();
+  updatePreview();
+  maybeShowReviewPrompt();
+  initReviewPrompt();
 }); //load eventlistener end
+
+function storeReviewUrl() {
+  const isEdge = navigator.userAgent.includes("Edg");
+  const isOpera =
+    navigator.userAgent.includes("OPR") || navigator.userAgent.includes("Opera");
+  if (isEdge) {
+    return "https://microsoftedge.microsoft.com/addons/detail/open-jira-ticket/mcgalgcbedknfbohhhnngnbofngoifkm";
+  }
+  if (isOpera) {
+    return "https://addons.opera.com/en/extensions/details/open-jira-ticket/";
+  }
+  return "https://chromewebstore.google.com/detail/open-jira-ticket/blblhnpjhhjdbgbcgmmldohpalmbedci/reviews";
+}
+
+function maybeShowReviewPrompt() {
+  const prompt = document.getElementById("review-prompt");
+  if (!prompt) {
+    return;
+  }
+  chrome.storage.sync.get(
+    { userUsage: 0, reviewPromptDismissed: false },
+    function (items) {
+      const shouldShow =
+        Number(items.userUsage) >= 25 && items.reviewPromptDismissed !== true;
+      prompt.hidden = !shouldShow;
+    }
+  );
+}
+
+function initReviewPrompt() {
+  const link = document.getElementById("review-link");
+  const dismiss = document.getElementById("review-dismiss");
+  if (link) {
+    link.addEventListener("click", function (event) {
+      event.preventDefault();
+      chrome.tabs.create({ url: storeReviewUrl() });
+    });
+  }
+  if (dismiss) {
+    dismiss.addEventListener("click", function () {
+      chrome.storage.sync.set({ reviewPromptDismissed: true }, function () {
+        document.getElementById("review-prompt").hidden = true;
+      });
+    });
+  }
+}
 
 // Add keyboard arrow support
 var ul = document.getElementById("historyList");
@@ -451,10 +521,9 @@ function handleProject() {
         chrome.storage.sync.set({ useProjectTracker: nextTracker }, function () {});
         displayProjectTicket(nextTracker);
 
-        if (currentSlot.url != nextSlot.url) {
-          clearHistory();
-          retrieveHistory();
-        }
+        clearHistory();
+        retrieveHistory();
+        updatePreview();
       }
     }
   ); //end get sync

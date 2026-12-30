@@ -73,6 +73,43 @@ li.selected {
   margin-left: 10px;
 }
 
+.ticket-preview {
+  margin: 0 10px 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #1f4e79;
+  word-wrap: break-word;
+}
+
+.ticket-preview.error {
+  color: #cc0000;
+}
+
+.review-prompt[hidden] {
+  display: none;
+}
+
+.review-prompt {
+  margin: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.review-prompt a {
+  color: #1f4e79;
+}
+
+.review-prompt button {
+  border: none;
+  background: transparent;
+  color: #666;
+  cursor: pointer;
+  font-size: 12px;
+}
+
 input {
   width: 100%;
 }

@@ -1,0 +1,9 @@
+{
+  "spec_dir": "js/jasmine/spec",
+  "spec_files": ["**/*[sS]pec.js"],
+  "jsLoader": "import",
+  "env": {
+    "random": false,
+    "stopSpecOnExpectationFailure": false
+  }
+}

@@ -130,5 +130,43 @@
     "optionsResetButton": {
         "message": "重置",
         "description": "工作时间设置中重置按钮的文本"
+    },
+    "extName": {
+        "message": "Open JIRA Ticket",
+        "description": "extName"
+    },
+    "extDescription": {
+        "message": "输入 123，打开 PROJ-123。可从工具栏或地址栏打开 Jira 工单，最多支持 5 个项目或 Jira 站点。",
+        "description": "extDescription"
+    },
+    "setupFirst": {
+        "message": "请先设置你的 Jira 站点。",
+        "description": "setupFirst"
+    },
+    "previewOpen": {
+        "message": "在 $HOST$ 打开 $TICKET$",
+        "description": "previewOpen",
+        "placeholders": {
+            "ticket": {
+                "content": "$1",
+                "example": "STACK-123"
+            },
+            "host": {
+                "content": "$2",
+                "example": "example.atlassian.net"
+            }
+        }
+    },
+    "errorOptionsUnderscore": {
+        "message": "请开启项目 ID 中的下划线，才能使用此项目键。",
+        "description": "errorOptionsUnderscore"
+    },
+    "reviewPromptLink": {
+        "message": "留下评价",
+        "description": "reviewPromptLink"
+    },
+    "reviewPromptDismiss": {
+        "message": "关闭",
+        "description": "reviewPromptDismiss"
     }
 }

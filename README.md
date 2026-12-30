@@ -8,17 +8,26 @@
 [![Open Jira Ticket @Edge Store](https://get.microsoft.com/images/en-us%20dark.svg "Open Jira Ticket @Edge Store")](https://microsoftedge.microsoft.com/addons/detail/open-jira-ticket/mcgalgcbedknfbohhhnngnbofngoifkm)
 
 # Description
-Simple Chrome extension that will allow a user to search for JIRA tickets via the provided toolbar. Toggle between JIRA instances and review your previously searched tickets.
+Type a ticket number and open it on the right Jira site. Set your site and default project once, then a number is enough.
 
-## Bonus Features
-* Supports up to 5 JIRA projects or instances
-* Enable World Map display in toolbar
-* Enable Fiscal Quarter Calendar display in toolbar
+* Forgiving input: `4312`, `OPS-88`, `ops88`, and `ops 88` all work
+* Up to 5 projects or Jira sites. A full key opens on the site for that project
+* Address bar: type `ojira`, press space, enter a ticket. Normal searches are left alone
+* Recent tickets: the last 10, one click away
+* One permission: storage, for settings and recent tickets
+
+Works with Cloud, Server, and Data Center. No login or API token.
+
+## Optional extras
+* World clock, with work hours
+* Fiscal quarter calendar
 
 # Testing
-This repository uses the standalone Jasmine installation to load up specs. You can re-run them manually to see results when viewing `/js/jasmine/SpecRunner.html`
+Run the Jasmine specs from the command line:
 
-* Issue with exporting files, so you'll need to comment export out and remove module type to run locally.
+```bash
+npm test
+```
 
 You can view the coverage summary in the command line when you run `npm run coverage`.
 For more information, you can view the the full report under the `coverage/Chrome Headless (version **)/loc-report` directory and search for `index.html`.

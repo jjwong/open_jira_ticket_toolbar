@@ -1,6 +1,9 @@
+import { parseTicketUrl, validateProjectKey } from "./ticket.js";
+
 const OPTIONS_NEED_URL = "OPTIONS_NEED_URL";
 const OPTIONS_NEED_HTTP = "OPTIONS_NEED_HTTP";
 const OPTIONS_NEED_KEY = "OPTIONS_NEED_KEY";
+const OPTIONS_NEED_UNDERSCORE = "OPTIONS_NEED_UNDERSCORE";
 const MAX_JIRA_CONFIGS = 5;
 const PROJECT_SLOTS = [
   {
@@ -86,7 +89,7 @@ function showErrorText(string, project_tracker_id) {
   var displayStatus = document.getElementById("status");
   var slot = getProjectSlot(project_tracker_id);
 
-  newContent = document.createElement("div");
+  var newContent = document.createElement("div");
   var newDiv = displayStatus.appendChild(newContent);
   newDiv.setAttribute("id", "error");
 
@@ -98,6 +101,9 @@ function showErrorText(string, project_tracker_id) {
     document.getElementById(slot.urlInput).classList.add("error");
   } else if (string === OPTIONS_NEED_KEY) {
     newDiv.textContent = chrome.i18n.getMessage("errorOptionsKey");
+    document.getElementById(slot.projectInput).classList.add("error");
+  } else if (string === OPTIONS_NEED_UNDERSCORE) {
+    newDiv.textContent = chrome.i18n.getMessage("errorOptionsUnderscore");
     document.getElementById(slot.projectInput).classList.add("error");
   }
 
@@ -114,7 +120,7 @@ function showSuccessText() {
   removeSuccess();
   // Need to generate a new div within status for the localization to work
   var displayStatus = document.getElementById("status");
-  newContent = document.createElement("div");
+  var newContent = document.createElement("div");
   var newDiv = displayStatus.appendChild(newContent);
   newDiv.style.color = "#33cc33";
   newDiv.textContent = chrome.i18n.getMessage("optionsSuccess");
@@ -201,41 +207,19 @@ function sanitizeProject(element_id, project_tracker_id) {
   var input_default_project = document.getElementById(element_id).value;
   var allow_underscores = document.getElementById("allowUnderscores").checked;
 
-  // rule set 1
-  if (project_tracker_id == 1) {
-    if (isNumberAtStart(input_default_project)) {
-      showErrorText(OPTIONS_NEED_KEY, project_tracker_id);
-    }
-
-    if (isBlank(input_default_project)) {
-      showErrorText(OPTIONS_NEED_KEY, project_tracker_id);
-    }
-
-    // Use different regex based on underscore setting
-    var only_text_regex = allow_underscores
-      ? new RegExp("[a-z0-9_]+", "i")
-      : new RegExp("[a-z]+\\d*[a-z]*\\d*", "i");
-
-    var sanitized_project = input_default_project.match(only_text_regex);
-    return sanitized_project[0].toUpperCase();
-  }
-
-  // optional slots 2-5
-  if (project_tracker_id >= 2 && !isBlank(input_default_project)) {
-    if (isNumberAtStart(input_default_project)) {
-      showErrorText(OPTIONS_NEED_KEY, project_tracker_id);
-    }
-
-    // Use different regex based on underscore setting
-    var only_text_regex = allow_underscores
-      ? new RegExp("[a-z0-9_]+", "i")
-      : new RegExp("[a-z]+\\d*[a-z]*\\d*", "i");
-
-    var sanitized_project = input_default_project.match(only_text_regex);
-    return sanitized_project[0].toUpperCase();
-  } else if (isBlank(input_default_project)) {
+  if (project_tracker_id >= 2 && isBlank(input_default_project)) {
     return null;
   }
+
+  var checked = validateProjectKey(input_default_project, allow_underscores);
+  if (!checked.ok) {
+    showErrorText(
+      checked.reason === "underscore" ? OPTIONS_NEED_UNDERSCORE : OPTIONS_NEED_KEY,
+      project_tracker_id
+    );
+  }
+
+  return checked.key;
 }
 
 function isBlank(string) {
@@ -396,8 +380,8 @@ function restore_options() {
   });
   chrome.storage.sync.get(
     {
-      useURL: "http://jiraland.issues.com",
-      useDefaultProject: "STACK",
+      useURL: "",
+      useDefaultProject: "",
       useLanguage: "en",
       useWorldClock: false,
       useWorkHours: false,
@@ -462,12 +446,15 @@ function restore_options() {
       document.getElementById("secondaryProjectTextColor").value =
         items.useSecondaryProjectTextColor;
 
-      // default project preview
-      setTicketPreview(
-        items.useURL + "/browse/" + items.useDefaultProject,
-        "green",
-        "ticketPreview"
-      );
+      if (!isBlank(items.useURL || "") && !isBlank(items.useDefaultProject || "")) {
+        setTicketPreview(
+          items.useURL + "/browse/" + items.useDefaultProject,
+          "green",
+          "ticketPreview"
+        );
+      } else {
+        setTicketPreview("", "green", "ticketPreview");
+      }
 
       // don't display preview if secondary is not set.
       if (
@@ -589,6 +576,7 @@ window.onload = function () {
   document.getElementById("resetColors").addEventListener("click", resetColors);
   initJiraConfigControls();
   initScrollIndicator();
+  initTicketUrlPaste();
 
   // Add event listeners to clear error highlighting when user starts typing
   const inputFields = getAllProjectInputIds();
@@ -624,8 +612,8 @@ window.onload = function () {
       // Edge Add-ons store
       ratingTitle.textContent = "Enjoying the extension?";
       ratingText.textContent =
-        "Rate us 5 stars on the Microsoft Edge Add-ons store!";
-      ratingButton.textContent = "Rate on Edge Add-ons";
+        "Leave a review on the Microsoft Edge Add-ons store.";
+      ratingButton.textContent = "Leave a review";
       ratingButton.addEventListener("click", function (e) {
         e.preventDefault();
         chrome.tabs.create({
@@ -635,8 +623,8 @@ window.onload = function () {
     } else if (isOpera) {
       // Opera Add-ons store
       ratingTitle.textContent = "Enjoying the extension?";
-      ratingText.textContent = "Rate us 5 stars on the Opera Add-ons store!";
-      ratingButton.textContent = "Rate on Opera Add-ons";
+      ratingText.textContent = "Leave a review on the Opera Add-ons store.";
+      ratingButton.textContent = "Leave a review";
       ratingButton.addEventListener("click", function (e) {
         e.preventDefault();
         chrome.tabs.create({
@@ -646,8 +634,8 @@ window.onload = function () {
     } else if (isChrome) {
       // Chrome Web Store
       ratingTitle.textContent = "Enjoying the extension?";
-      ratingText.textContent = "Rate us 5 stars on the Chrome Web Store!";
-      ratingButton.textContent = "Rate on Chrome Web Store";
+      ratingText.textContent = "Leave a review on the Chrome Web Store.";
+      ratingButton.textContent = "Leave a review";
       ratingButton.addEventListener("click", function (e) {
         e.preventDefault();
         chrome.tabs.create({
@@ -657,8 +645,8 @@ window.onload = function () {
     } else {
       // Fallback for other browsers
       ratingTitle.textContent = "Enjoying the extension?";
-      ratingText.textContent = "Rate us 5 stars on the Chrome Web Store!";
-      ratingButton.textContent = "Rate Extension";
+      ratingText.textContent = "Leave a review on the Chrome Web Store.";
+      ratingButton.textContent = "Leave a review";
       ratingButton.addEventListener("click", function (e) {
         e.preventDefault();
         chrome.tabs.create({
@@ -668,6 +656,33 @@ window.onload = function () {
     }
   }
 };
+
+function applyPastedTicketUrl(urlInputId, projectInputId) {
+  var urlInput = document.getElementById(urlInputId);
+  var parsed = parseTicketUrl(urlInput.value);
+  if (!parsed) {
+    return;
+  }
+  urlInput.value = parsed.url;
+  document.getElementById(projectInputId).value = parsed.project;
+}
+
+function initTicketUrlPaste() {
+  PROJECT_SLOTS.forEach(function (slot) {
+    var urlInput = document.getElementById(slot.urlInput);
+    if (!urlInput) {
+      return;
+    }
+    urlInput.addEventListener("paste", function () {
+      setTimeout(function () {
+        applyPastedTicketUrl(slot.urlInput, slot.projectInput);
+      }, 0);
+    });
+    urlInput.addEventListener("blur", function () {
+      applyPastedTicketUrl(slot.urlInput, slot.projectInput);
+    });
+  });
+}
 
 function isNumberAtStart(string) {
   // number only regex

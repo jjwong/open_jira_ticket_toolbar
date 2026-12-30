@@ -130,5 +130,43 @@
     "optionsResetButton": {
         "message": "リセット",
         "description": "勤務時間設定のリセットボタンのテキスト"
+    },
+    "extName": {
+        "message": "Open JIRA Ticket",
+        "description": "extName"
+    },
+    "extDescription": {
+        "message": "123と入力するとPROJ-123が開きます。ツールバーまたはアドレスバーから、最大5つのプロジェクトまたはJiraサイトのチケットを開けます。",
+        "description": "extDescription"
+    },
+    "setupFirst": {
+        "message": "先にJiraサイトを設定してください。",
+        "description": "setupFirst"
+    },
+    "previewOpen": {
+        "message": "$HOST$ で $TICKET$ を開く",
+        "description": "previewOpen",
+        "placeholders": {
+            "ticket": {
+                "content": "$1",
+                "example": "STACK-123"
+            },
+            "host": {
+                "content": "$2",
+                "example": "example.atlassian.net"
+            }
+        }
+    },
+    "errorOptionsUnderscore": {
+        "message": "このプロジェクトキーを使うには、プロジェクトIDのアンダースコアを有効にしてください。",
+        "description": "errorOptionsUnderscore"
+    },
+    "reviewPromptLink": {
+        "message": "レビューを書く",
+        "description": "reviewPromptLink"
+    },
+    "reviewPromptDismiss": {
+        "message": "閉じる",
+        "description": "reviewPromptDismiss"
     }
 }

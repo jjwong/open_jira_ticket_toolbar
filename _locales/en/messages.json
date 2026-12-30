@@ -154,5 +154,43 @@
     "optionsJiraConfig5Title": {
         "message": "JIRA Configuration 5",
         "description": "Title for the fifth JIRA configuration section"
+    },
+    "extName": {
+        "message": "Open JIRA Ticket",
+        "description": "extName"
+    },
+    "extDescription": {
+        "message": "Type 123, land on PROJ-123. Open Jira tickets from the toolbar or address bar, across up to 5 projects or Jira sites.",
+        "description": "extDescription"
+    },
+    "setupFirst": {
+        "message": "Set up your Jira site first.",
+        "description": "setupFirst"
+    },
+    "previewOpen": {
+        "message": "Open $TICKET$ on $HOST$",
+        "description": "previewOpen",
+        "placeholders": {
+            "ticket": {
+                "content": "$1",
+                "example": "STACK-123"
+            },
+            "host": {
+                "content": "$2",
+                "example": "example.atlassian.net"
+            }
+        }
+    },
+    "errorOptionsUnderscore": {
+        "message": "Turn on \"Enable Underscores in Project IDs\" to use this project key.",
+        "description": "errorOptionsUnderscore"
+    },
+    "reviewPromptLink": {
+        "message": "Leave a review",
+        "description": "reviewPromptLink"
+    },
+    "reviewPromptDismiss": {
+        "message": "Dismiss",
+        "description": "reviewPromptDismiss"
     }
 }

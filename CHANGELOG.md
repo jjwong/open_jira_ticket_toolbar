@@ -1,4 +1,13 @@
 # Changelog
+* 3.5.0
+	* Use one ticket parser for the popup and the address bar
+	* Open a typed project key on the site configured for that project
+	* Keep the site URL with each recent ticket
+	* Open options on first install, and ask for setup before opening a ticket
+	* Accept a pasted ticket URL when saving a site and project
+	* Show an error instead of cutting a project key short when it contains an underscore
+	* If an earlier version saved a shortened project key, turn on the underscore setting and enter the full project key again
+	* Show a one-time review link after 25 ticket opens
 * 3.4.1
 	* Treat an en dash in a ticket key as a regular hyphen
 	* Fix Sydney clock label

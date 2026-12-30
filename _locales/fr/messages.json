@@ -130,5 +130,43 @@
     "optionsResetButton": {
         "message": "Réinitialiser",
         "description": "Texte pour le bouton de réinitialisation dans la configuration des heures de travail"
+    },
+    "extName": {
+        "message": "Open JIRA Ticket",
+        "description": "extName"
+    },
+    "extDescription": {
+        "message": "Tapez 123, ouvrez PROJ-123. Ouvrez des tickets Jira depuis la barre d'outils ou la barre d'adresse, jusqu'à 5 projets ou sites Jira.",
+        "description": "extDescription"
+    },
+    "setupFirst": {
+        "message": "Configurez d'abord votre site Jira.",
+        "description": "setupFirst"
+    },
+    "previewOpen": {
+        "message": "Ouvrir $TICKET$ sur $HOST$",
+        "description": "previewOpen",
+        "placeholders": {
+            "ticket": {
+                "content": "$1",
+                "example": "STACK-123"
+            },
+            "host": {
+                "content": "$2",
+                "example": "example.atlassian.net"
+            }
+        }
+    },
+    "errorOptionsUnderscore": {
+        "message": "Activez les tirets bas dans les clés de projet pour utiliser cette clé.",
+        "description": "errorOptionsUnderscore"
+    },
+    "reviewPromptLink": {
+        "message": "Laisser un avis",
+        "description": "reviewPromptLink"
+    },
+    "reviewPromptDismiss": {
+        "message": "Ignorer",
+        "description": "reviewPromptDismiss"
     }
 }

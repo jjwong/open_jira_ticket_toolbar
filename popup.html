@@ -15,7 +15,6 @@
           id="ticket"
           placeholder="Enter Ticket ID"
           autofocus
-          required
           tabindex="0"
           autocomplete="off"
         />
@@ -24,6 +23,7 @@
         </button>
       </div>
     </form>
+    <p id="ticket-preview" class="ticket-preview" aria-live="polite" hidden></p>
     <span id="status" hidden></span>
     <div id="clock-container" hidden>
       <div class="clock" data-timezone="America/Los_Angeles" data-location="LA">
@@ -61,6 +61,11 @@
 
     <div id="previousSearches" style="padding: 0">
       <ul id="historyList"></ul>
+    </div>
+
+    <div id="review-prompt" class="review-prompt" hidden>
+      <a href="#" id="review-link" data-locale="reviewPromptLink">Leave a review</a>
+      <button type="button" id="review-dismiss" data-locale="reviewPromptDismiss">Dismiss</button>
     </div>
 
     <div id="options-link-container" hidden>

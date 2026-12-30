@@ -130,5 +130,43 @@
     "optionsResetButton": {
         "message": "Restablecer",
         "description": "Texto para el botón de restablecimiento en la configuración de horas de trabajo"
+    },
+    "extName": {
+        "message": "Open JIRA Ticket",
+        "description": "extName"
+    },
+    "extDescription": {
+        "message": "Escribe 123 y abre PROJ-123. Abre tickets de Jira desde la barra o la barra de direcciones, hasta 5 proyectos o sitios de Jira.",
+        "description": "extDescription"
+    },
+    "setupFirst": {
+        "message": "Configura primero tu sitio de Jira.",
+        "description": "setupFirst"
+    },
+    "previewOpen": {
+        "message": "Abrir $TICKET$ en $HOST$",
+        "description": "previewOpen",
+        "placeholders": {
+            "ticket": {
+                "content": "$1",
+                "example": "STACK-123"
+            },
+            "host": {
+                "content": "$2",
+                "example": "example.atlassian.net"
+            }
+        }
+    },
+    "errorOptionsUnderscore": {
+        "message": "Activa los guiones bajos en las claves de proyecto para usar esta clave.",
+        "description": "errorOptionsUnderscore"
+    },
+    "reviewPromptLink": {
+        "message": "Dejar una reseña",
+        "description": "reviewPromptLink"
+    },
+    "reviewPromptDismiss": {
+        "message": "Cerrar",
+        "description": "reviewPromptDismiss"
     }
 }

@@ -130,5 +130,43 @@
     "optionsResetButton": {
         "message": "재설정",
         "description": "근무 시간 설정의 재설정 버튼 텍스트"
+    },
+    "extName": {
+        "message": "Open JIRA Ticket",
+        "description": "extName"
+    },
+    "extDescription": {
+        "message": "123을 입력하면 PROJ-123이 열립니다. 도구 모음이나 주소창에서 최대 5개 프로젝트 또는 Jira 사이트의 티켓을 엽니다.",
+        "description": "extDescription"
+    },
+    "setupFirst": {
+        "message": "먼저 Jira 사이트를 설정하세요.",
+        "description": "setupFirst"
+    },
+    "previewOpen": {
+        "message": "$HOST$에서 $TICKET$ 열기",
+        "description": "previewOpen",
+        "placeholders": {
+            "ticket": {
+                "content": "$1",
+                "example": "STACK-123"
+            },
+            "host": {
+                "content": "$2",
+                "example": "example.atlassian.net"
+            }
+        }
+    },
+    "errorOptionsUnderscore": {
+        "message": "이 프로젝트 키를 사용하려면 프로젝트 ID의 밑줄을 켜세요.",
+        "description": "errorOptionsUnderscore"
+    },
+    "reviewPromptLink": {
+        "message": "리뷰 남기기",
+        "description": "reviewPromptLink"
+    },
+    "reviewPromptDismiss": {
+        "message": "닫기",
+        "description": "reviewPromptDismiss"
     }
 }

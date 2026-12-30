@@ -130,5 +130,43 @@
     "optionsResetButton": {
         "message": "Сбросить",
         "description": "Текст для кнопки сброса в настройках рабочих часов"
+    },
+    "extName": {
+        "message": "Open JIRA Ticket",
+        "description": "extName"
+    },
+    "extDescription": {
+        "message": "Введите 123 и откройте PROJ-123. Открывайте задачи Jira с панели или из адресной строки, до 5 проектов или сайтов Jira.",
+        "description": "extDescription"
+    },
+    "setupFirst": {
+        "message": "Сначала настройте сайт Jira.",
+        "description": "setupFirst"
+    },
+    "previewOpen": {
+        "message": "Открыть $TICKET$ на $HOST$",
+        "description": "previewOpen",
+        "placeholders": {
+            "ticket": {
+                "content": "$1",
+                "example": "STACK-123"
+            },
+            "host": {
+                "content": "$2",
+                "example": "example.atlassian.net"
+            }
+        }
+    },
+    "errorOptionsUnderscore": {
+        "message": "Включите подчеркивания в ключах проекта, чтобы использовать этот ключ.",
+        "description": "errorOptionsUnderscore"
+    },
+    "reviewPromptLink": {
+        "message": "Оставить отзыв",
+        "description": "reviewPromptLink"
+    },
+    "reviewPromptDismiss": {
+        "message": "Скрыть",
+        "description": "reviewPromptDismiss"
     }
 }
