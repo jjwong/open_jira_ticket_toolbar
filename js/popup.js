@@ -11,6 +11,11 @@ import {
   escapeHtml,
   normalizeWorldClockLocations,
 } from "./worldClock.js";
+import {
+  formatQuarterStatus,
+  formatQuarterTitle,
+  getQuarterProgress,
+} from "./fiscalQuarter.js";
 
 /*eslint-env es6*/
 const form = document.getElementById("ticket-form");
@@ -465,18 +470,14 @@ function showTimezonesInConsole() {
   });
 }
 
-function getCurrentQuarter(date) {
-  let month = date.getMonth() + 1;
-  return Math.ceil(month / 3);
-}
-
 function setFiscalQuarter() {
-  const currentQuarter = getCurrentQuarter(new Date());
-  const quarterSelector = ".q" + currentQuarter.toString();
-
-  document.querySelectorAll(quarterSelector).forEach((item) => {
-    item.id = "activeQuarter";
-  });
+  const progress = getQuarterProgress(new Date());
+  document.getElementById("quarterTitle").textContent =
+    formatQuarterTitle(progress);
+  document.getElementById("quarterStatus").textContent =
+    formatQuarterStatus(progress);
+  document.getElementById("quarterProgressFill").style.width =
+    progress.percent + "%";
 }
 
 function checkFiscalQuarter() {

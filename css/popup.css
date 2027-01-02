@@ -178,13 +178,39 @@ input {
 
 #quarter-container {
   color: #5e5151;
-  font-size: 10px;
-  align-content: center;
-  margin-left: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 8px 10px 6px;
 }
 
-#activeQuarter {
+#quarter-container div {
+  width: auto;
+  margin: 0;
+}
+
+.quarter-title {
   color: #2296c4;
+  font-weight: 600;
+}
+
+.quarter-progress {
+  height: 4px;
+  margin-top: 6px;
+  background: #e5e7eb;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.quarter-progress-fill {
+  height: 100%;
+  width: 0;
+  background: #2296c4;
+  border-radius: 999px;
+}
+
+.quarter-status {
+  margin-top: 4px;
+  font-size: 11px;
 }
 
 #toggleProject {

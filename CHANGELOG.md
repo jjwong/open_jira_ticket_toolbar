@@ -6,6 +6,7 @@
 	* Warn when leaving options with unsaved changes
 	* Reset world clock locations to the original timezones
 	* Fill the Jira site and project from any pasted Jira page or ticket link
+	* Show the current quarter, dates, and days left in the fiscal quarter display
 * 3.5.0
 	* Use one ticket parser for the popup and the address bar
 	* Open a typed project key on the site configured for that project
