@@ -193,6 +193,15 @@ input[type="text"]::placeholder {
   margin-bottom: 16px;
 }
 
+.reset-world-clock-section {
+  margin-top: 4px;
+}
+
+.reset-world-clock-section .reset-button {
+  width: auto;
+  white-space: nowrap;
+}
+
 .add-config-button {
   background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
   color: #ffffff;
@@ -1213,8 +1222,11 @@ button:focus {
 
 .world-clock-location-row {
   display: grid;
-  grid-template-columns: minmax(120px, 160px) 1fr auto;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label remove"
+    "picker picker";
+  gap: 8px 10px;
   align-items: center;
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -1223,14 +1235,22 @@ button:focus {
 }
 
 .world-clock-location-label {
+  grid-area: label;
+  min-width: 0;
   font-weight: 600;
   color: #1a1a1a;
   font-size: 0.95rem;
 }
 
+.world-clock-location-row .remove-world-clock-btn {
+  grid-area: remove;
+}
+
 .world-clock-timezone-picker {
+  grid-area: picker;
   position: relative;
   width: 100%;
+  min-width: 0;
 }
 
 .world-clock-timezone-search {
@@ -1299,6 +1319,6 @@ button:focus {
 
 @media (max-width: 640px) {
   .world-clock-location-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 }

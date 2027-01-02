@@ -9,6 +9,7 @@ import {
   groupedTimezonesForSelect,
   labelFromTimezone,
   timezoneMatchesQuery,
+  timezoneFieldLabel,
   timezoneSelectLabel,
   migrateWorkHoursSettings,
   nextAvailableTimezone,
@@ -79,6 +80,8 @@ describe("world clock locations", function () {
       "Chicago / America/Chicago"
     );
     expect(timezoneSelectLabel("America/Chicago")).toContain("United States");
+    expect(timezoneFieldLabel("America/New_York")).toBe("New York (United States)");
+    expect(timezoneFieldLabel("America/Danmarkshavn")).toBe("UTC");
   });
 
   it("groups dropdown timezones by region and keeps the current clock", function () {

@@ -209,6 +209,15 @@ function timezoneSelectLabel(timezone) {
   return flag ? flag + " " + label : label;
 }
 
+function timezoneFieldLabel(timezone) {
+  const country = countryNameFromTimezone(timezone);
+  let label = labelFromTimezone(timezone);
+  if (country && country.toLowerCase() !== label.toLowerCase()) {
+    label += " (" + country + ")";
+  }
+  return label;
+}
+
 function regionFromTimezone(timezone) {
   const slash = String(timezone || "").indexOf("/");
   if (slash === -1) {
@@ -654,6 +663,7 @@ export {
   countryCodeFromTimezone,
   countryNameFromTimezone,
   timezoneSelectLabel,
+  timezoneFieldLabel,
   groupedTimezonesForSelect,
   timezoneMatchesQuery,
   filterTimezones,

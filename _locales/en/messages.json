@@ -155,6 +155,10 @@
         "message": "You can show up to 6 clocks.",
         "description": "Hint text under the add world clock button"
     },
+    "optionsResetWorldClockButton": {
+        "message": "Reset to default clocks",
+        "description": "Button to restore the original world clock timezones"
+    },
     "optionsWorldClockTimezoneLabel": {
         "message": "Timezone",
         "description": "Accessible label for the world clock timezone dropdown"
