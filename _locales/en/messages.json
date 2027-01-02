@@ -131,6 +131,34 @@
         "message": "Reset",
         "description": "Text for the reset button in work hours configuration"
     },
+    "optionsWorldClockLocationsTitle": {
+        "message": "World Clock Locations",
+        "description": "Title for the world clock locations section"
+    },
+    "optionsWorldClockLocationsExplanation": {
+        "message": "Choose up to 6 clocks. Search by city, country, timezone, or abbreviation such as EST, then add or remove clocks as needed.",
+        "description": "Explanation text for customizing world clock locations"
+    },
+    "optionsAddWorldClockButton": {
+        "message": "Add clock",
+        "description": "Button to add another world clock"
+    },
+    "optionsAddWorldClockHint": {
+        "message": "You can show up to 6 clocks.",
+        "description": "Hint text under the add world clock button"
+    },
+    "optionsWorldClockTimezoneLabel": {
+        "message": "Timezone",
+        "description": "Accessible label for the world clock timezone dropdown"
+    },
+    "optionsWorldClockTimezonePlaceholder": {
+        "message": "Search city, EST, or timezone",
+        "description": "Placeholder for the world clock timezone search field"
+    },
+    "optionsWorldClockTimezoneEmpty": {
+        "message": "No matching timezone",
+        "description": "Empty state when timezone search has no matches"
+    },
     "optionsAddJiraConfigButton": {
         "message": "Add JIRA Configuration",
         "description": "Button to add another JIRA configuration"

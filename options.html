@@ -327,6 +327,28 @@
             </div>
           </div>
 
+          <!-- World Clock Locations -->
+          <div class="form-section" id="worldClockLocationsSection" style="display: none;">
+            <div class="section-title" data-locale="optionsWorldClockLocationsTitle">World Clock Locations</div>
+            <div class="work-hours-info">
+              <span data-locale="optionsWorldClockLocationsExplanation">Choose up to 6 clocks. Search by city, country, timezone, or abbreviation such as EST, then add or remove clocks as needed.</span>
+            </div>
+            <div id="worldClockLocationsList" class="world-clock-locations-list"></div>
+            <div class="add-config-section" id="addWorldClockSection">
+              <button
+                type="button"
+                id="addWorldClock"
+                class="add-config-button"
+                data-locale="optionsAddWorldClockButton"
+              >
+                Add clock
+              </button>
+              <span class="add-config-hint" data-locale="optionsAddWorldClockHint"
+                >You can show up to 6 clocks.</span
+              >
+            </div>
+          </div>
+
           <!-- Work Hours Configuration -->
           <div class="form-section" id="workHoursSection" style="display: none;">
             <div class="section-title">Work Hours Configuration</div>
@@ -369,79 +391,7 @@
               </div>
             </div>
             
-            <div class="work-hours-grid">
-              <div class="work-hour-item">
-                <div class="timezone-header">
-                  <label>Los Angeles</label>
-                  <button type="button" class="reset-timezone-btn" data-timezone="LA" data-locale="optionsResetButton">Reset</button>
-                </div>
-                <div class="time-inputs">
-                  <input type="time" id="workHoursLAStart" value="09:00" />
-                  <span>to</span>
-                  <input type="time" id="workHoursLAEnd" value="17:00" />
-                </div>
-              </div>
-              
-              <div class="work-hour-item">
-                <div class="timezone-header">
-                  <label>New York</label>
-                  <button type="button" class="reset-timezone-btn" data-timezone="NY" data-locale="optionsResetButton">Reset</button>
-                </div>
-                <div class="time-inputs">
-                  <input type="time" id="workHoursNYStart" value="09:00" />
-                  <span>to</span>
-                  <input type="time" id="workHoursNYEnd" value="17:00" />
-                </div>
-              </div>
-              
-              <div class="work-hour-item">
-                <div class="timezone-header">
-                  <label>UTC</label>
-                  <button type="button" class="reset-timezone-btn" data-timezone="UTC" data-locale="optionsResetButton">Reset</button>
-                </div>
-                <div class="time-inputs">
-                  <input type="time" id="workHoursUTCStart" value="09:00" />
-                  <span>to</span>
-                  <input type="time" id="workHoursUTCEnd" value="17:00" />
-                </div>
-              </div>
-              
-              <div class="work-hour-item">
-                <div class="timezone-header">
-                  <label>India</label>
-                  <button type="button" class="reset-timezone-btn" data-timezone="India" data-locale="optionsResetButton">Reset</button>
-                </div>
-                <div class="time-inputs">
-                  <input type="time" id="workHoursIndiaStart" value="09:00" />
-                  <span>to</span>
-                  <input type="time" id="workHoursIndiaEnd" value="17:00" />
-                </div>
-              </div>
-              
-              <div class="work-hour-item">
-                <div class="timezone-header">
-                  <label>Singapore</label>
-                  <button type="button" class="reset-timezone-btn" data-timezone="Singapore" data-locale="optionsResetButton">Reset</button>
-                </div>
-                <div class="time-inputs">
-                  <input type="time" id="workHoursSingaporeStart" value="09:00" />
-                  <span>to</span>
-                  <input type="time" id="workHoursSingaporeEnd" value="17:00" />
-                </div>
-              </div>
-              
-              <div class="work-hour-item">
-                <div class="timezone-header">
-                  <label>Sydney</label>
-                  <button type="button" class="reset-timezone-btn" data-timezone="Sydney" data-locale="optionsResetButton">Reset</button>
-                </div>
-                <div class="time-inputs">
-                  <input type="time" id="workHoursSydneyStart" value="09:00" />
-                  <span>to</span>
-                  <input type="time" id="workHoursSydneyEnd" value="17:00" />
-                </div>
-              </div>
-            </div>
+            <div class="work-hours-grid" id="workHoursGrid"></div>
           </div>
 
           <!-- Button Color Configuration -->

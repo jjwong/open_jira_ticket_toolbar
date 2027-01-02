@@ -1,4 +1,21 @@
 import { parseTicketUrl, validateProjectKey } from "./ticket.js";
+import {
+  canAddWorldClock,
+  canRemoveWorldClock,
+  cloneDefaultLocations,
+  defaultWorkHours,
+  escapeHtml,
+  filterTimezones,
+  locationFromTimezone,
+  migrateWorkHoursSettings,
+  nextAvailableTimezone,
+  normalizeWorldClockLocations,
+  parseTimezoneInput,
+  timezoneSelectLabel,
+} from "./worldClock.js";
+
+let worldClockLocations = cloneDefaultLocations();
+let workHoursSettings = migrateWorkHoursSettings(null, worldClockLocations);
 
 const OPTIONS_NEED_URL = "OPTIONS_NEED_URL";
 const OPTIONS_NEED_HTTP = "OPTIONS_NEED_HTTP";
@@ -267,33 +284,11 @@ function save_options() {
     5: extra_slot_values[5],
   };
 
-  // Get work hours settings
-  let work_hours_settings = {
-    LA: {
-      start: document.getElementById("workHoursLAStart").value,
-      end: document.getElementById("workHoursLAEnd").value
-    },
-    NY: {
-      start: document.getElementById("workHoursNYStart").value,
-      end: document.getElementById("workHoursNYEnd").value
-    },
-    UTC: {
-      start: document.getElementById("workHoursUTCStart").value,
-      end: document.getElementById("workHoursUTCEnd").value
-    },
-    India: {
-      start: document.getElementById("workHoursIndiaStart").value,
-      end: document.getElementById("workHoursIndiaEnd").value
-    },
-    Singapore: {
-      start: document.getElementById("workHoursSingaporeStart").value,
-      end: document.getElementById("workHoursSingaporeEnd").value
-    },
-    Sydney: {
-      start: document.getElementById("workHoursSydneyStart").value,
-      end: document.getElementById("workHoursSydneyEnd").value
-    }
-  };
+  collectWorldClockEdits();
+  let work_hours_settings = migrateWorkHoursSettings(
+    collectWorkHoursFromDom(),
+    worldClockLocations
+  );
 
   // Get working days settings
   let working_days = {
@@ -321,6 +316,7 @@ function save_options() {
       useProject5: extra_slot_values[5].project,
       useWorldClock: input_world_clock,
       useWorkHours: input_work_hours,
+      worldClockLocations: worldClockLocations,
       workHoursSettings: work_hours_settings,
       workingDays: working_days,
       useFiscalQuarter: input_fiscal_quarter,
@@ -385,14 +381,11 @@ function restore_options() {
       useLanguage: "en",
       useWorldClock: false,
       useWorkHours: false,
-      workHoursSettings: {
-        LA: { start: "09:00", end: "17:00" },
-        NY: { start: "09:00", end: "17:00" },
-        UTC: { start: "09:00", end: "17:00" },
-        India: { start: "09:00", end: "17:00" },
-        Singapore: { start: "09:00", end: "17:00" },
-        Sydney: { start: "09:00", end: "17:00" }
-      },
+      worldClockLocations: cloneDefaultLocations(),
+      workHoursSettings: migrateWorkHoursSettings(
+        null,
+        cloneDefaultLocations()
+      ),
       workingDays: {
         monday: true,
         tuesday: true,
@@ -473,21 +466,13 @@ function restore_options() {
 
       restoreExtraJiraPreviews(items);
 
-      // Restore work hours settings
-      if (items.workHoursSettings) {
-        document.getElementById("workHoursLAStart").value = items.workHoursSettings.LA.start;
-        document.getElementById("workHoursLAEnd").value = items.workHoursSettings.LA.end;
-        document.getElementById("workHoursNYStart").value = items.workHoursSettings.NY.start;
-        document.getElementById("workHoursNYEnd").value = items.workHoursSettings.NY.end;
-        document.getElementById("workHoursUTCStart").value = items.workHoursSettings.UTC.start;
-        document.getElementById("workHoursUTCEnd").value = items.workHoursSettings.UTC.end;
-        document.getElementById("workHoursIndiaStart").value = items.workHoursSettings.India.start;
-        document.getElementById("workHoursIndiaEnd").value = items.workHoursSettings.India.end;
-        document.getElementById("workHoursSingaporeStart").value = items.workHoursSettings.Singapore.start;
-        document.getElementById("workHoursSingaporeEnd").value = items.workHoursSettings.Singapore.end;
-        document.getElementById("workHoursSydneyStart").value = items.workHoursSettings.Sydney.start;
-        document.getElementById("workHoursSydneyEnd").value = items.workHoursSettings.Sydney.end;
-      }
+      worldClockLocations = normalizeWorldClockLocations(items.worldClockLocations);
+      workHoursSettings = migrateWorkHoursSettings(
+        items.workHoursSettings,
+        worldClockLocations
+      );
+      renderWorldClockLocations();
+      renderWorkHoursGrid();
 
       // Restore working days settings
       if (items.workingDays) {
@@ -764,14 +749,7 @@ function initScrollIndicator() {
     });
   }
 
-  // Add reset timezone buttons functionality
-  const resetButtons = document.querySelectorAll(".reset-timezone-btn");
-  resetButtons.forEach(button => {
-    button.addEventListener("click", function() {
-      const timezone = this.getAttribute("data-timezone");
-      resetTimezoneHours(timezone);
-    });
-  });
+  initWorldClockControls();
 }
 
 // Function to update work hours visibility based on world clock setting
@@ -779,10 +757,16 @@ function updateWorkHoursVisibility(worldClockEnabled) {
   const workHoursCheckbox = document.getElementById("workHours");
   const workHoursSection = document.getElementById("workHoursSection");
   const workHoursLabel = document.getElementById("workHoursLabel");
+  const worldClockLocationsSection = document.getElementById(
+    "worldClockLocationsSection"
+  );
 
   if (worldClockEnabled) {
     workHoursCheckbox.disabled = false;
     workHoursLabel.classList.remove("disabled");
+    if (worldClockLocationsSection) {
+      worldClockLocationsSection.style.display = "block";
+    }
     
     if (workHoursCheckbox.checked) {
       workHoursSection.style.display = "block";
@@ -794,6 +778,9 @@ function updateWorkHoursVisibility(worldClockEnabled) {
     workHoursCheckbox.checked = false;
     workHoursLabel.classList.add("disabled");
     workHoursSection.style.display = "none";
+    if (worldClockLocationsSection) {
+      worldClockLocationsSection.style.display = "none";
+    }
   }
 }
 
@@ -805,6 +792,7 @@ function resetTimezoneHours(timezone) {
   if (startInput && endInput) {
     startInput.value = "09:00";
     endInput.value = "17:00";
+    workHoursSettings[timezone] = defaultWorkHours();
     
     // Add a brief visual feedback
     startInput.style.backgroundColor = "#f0f9ff";
@@ -814,6 +802,407 @@ function resetTimezoneHours(timezone) {
       startInput.style.backgroundColor = "#ffffff";
       endInput.style.backgroundColor = "#ffffff";
     }, 500);
+  }
+}
+
+function closeTimezoneMenus(exceptPicker) {
+  document.querySelectorAll(".world-clock-timezone-picker").forEach(function (picker) {
+    if (picker === exceptPicker) {
+      return;
+    }
+    const menu = picker.querySelector(".world-clock-timezone-menu");
+    const search = picker.querySelector(".world-clock-timezone-search");
+    const value = picker.querySelector(".world-clock-timezone-value");
+    if (menu) {
+      menu.hidden = true;
+    }
+    if (search && value) {
+      search.value = timezoneSelectLabel(value.value);
+    }
+  });
+}
+
+function renderTimezoneMenu(picker, query) {
+  const menu = picker.querySelector(".world-clock-timezone-menu");
+  const value = picker.querySelector(".world-clock-timezone-value");
+  if (!menu || !value) {
+    return;
+  }
+
+  const matches = filterTimezones(query, value.value);
+  menu.innerHTML = "";
+
+  if (matches.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "world-clock-timezone-empty";
+    empty.textContent =
+      chrome.i18n.getMessage("optionsWorldClockTimezoneEmpty") ||
+      "No matching timezone";
+    menu.appendChild(empty);
+    menu.hidden = false;
+    return;
+  }
+
+  matches.forEach(function (timezone, index) {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "world-clock-timezone-option";
+    option.setAttribute("data-timezone", timezone);
+    option.textContent = timezoneSelectLabel(timezone);
+    if (timezone === value.value) {
+      option.classList.add("selected");
+    }
+    if (index === 0) {
+      option.classList.add("active");
+    }
+    menu.appendChild(option);
+  });
+  menu.hidden = false;
+}
+
+function openTimezoneMenu(picker) {
+  closeTimezoneMenus(picker);
+  const search = picker.querySelector(".world-clock-timezone-search");
+  const value = picker.querySelector(".world-clock-timezone-value");
+  const currentLabel = value ? timezoneSelectLabel(value.value) : "";
+  const query =
+    search && search.value && search.value !== currentLabel ? search.value : "";
+  renderTimezoneMenu(picker, query);
+}
+
+function collectWorkHoursFromDom() {
+  const settings = { ...workHoursSettings };
+  worldClockLocations.forEach(function (location) {
+    const startInput = document.getElementById("workHours" + location.id + "Start");
+    const endInput = document.getElementById("workHours" + location.id + "End");
+    if (startInput && endInput) {
+      settings[location.id] = {
+        start: startInput.value || defaultWorkHours().start,
+        end: endInput.value || defaultWorkHours().end,
+      };
+    }
+  });
+  return settings;
+}
+
+function collectWorldClockEdits() {
+  const pickers = document.querySelectorAll(".world-clock-timezone-picker");
+  pickers.forEach(function (picker) {
+    const clockId = picker.getAttribute("data-clock-id");
+    const search = picker.querySelector(".world-clock-timezone-search");
+    const value = picker.querySelector(".world-clock-timezone-value");
+    const location = worldClockLocations.find(function (item) {
+      return item.id === clockId;
+    });
+    if (!location || !value) {
+      return;
+    }
+
+    const typed = search ? search.value : "";
+    const timezone =
+      parseTimezoneInput(typed) ||
+      parseTimezoneInput(value.value) ||
+      value.value;
+    if (timezone) {
+      const swapped = locationFromTimezone(timezone, location.id);
+      location.timezone = swapped.timezone;
+      location.label = swapped.label;
+      location.flag = swapped.flag;
+      value.value = location.timezone;
+      if (search) {
+        search.value = timezoneSelectLabel(location.timezone);
+      }
+    }
+  });
+}
+
+function renderWorldClockLocations() {
+  const list = document.getElementById("worldClockLocationsList");
+  if (!list) {
+    return;
+  }
+
+  list.innerHTML = "";
+
+  worldClockLocations.forEach(function (location) {
+    const row = document.createElement("div");
+    row.className = "world-clock-location-row";
+    row.setAttribute("data-clock-id", location.id);
+
+    const label = document.createElement("div");
+    label.className = "world-clock-location-label";
+    label.textContent =
+      (location.flag ? location.flag + " " : "") + location.label;
+
+    const picker = document.createElement("div");
+    picker.className = "world-clock-timezone-picker";
+    picker.setAttribute("data-clock-id", location.id);
+
+    const search = document.createElement("input");
+    search.type = "text";
+    search.className = "world-clock-timezone-search";
+    search.setAttribute("autocomplete", "off");
+    search.setAttribute("spellcheck", "false");
+    search.setAttribute(
+      "aria-label",
+      chrome.i18n.getMessage("optionsWorldClockTimezoneLabel") || "Timezone"
+    );
+    search.placeholder =
+      chrome.i18n.getMessage("optionsWorldClockTimezonePlaceholder") ||
+      "Search city, EST, or timezone";
+    search.value = timezoneSelectLabel(location.timezone);
+
+    const value = document.createElement("input");
+    value.type = "hidden";
+    value.className = "world-clock-timezone-value";
+    value.value = location.timezone;
+
+    const menu = document.createElement("div");
+    menu.className = "world-clock-timezone-menu";
+    menu.hidden = true;
+
+    picker.appendChild(search);
+    picker.appendChild(value);
+    picker.appendChild(menu);
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "remove-config-button remove-world-clock-btn";
+    removeButton.setAttribute("data-clock-id", location.id);
+    removeButton.textContent =
+      chrome.i18n.getMessage("optionsRemoveJiraConfigButton") || "Remove";
+    removeButton.disabled = !canRemoveWorldClock(worldClockLocations);
+
+    row.appendChild(label);
+    row.appendChild(picker);
+    row.appendChild(removeButton);
+    list.appendChild(row);
+  });
+
+  updateAddWorldClockVisibility();
+}
+
+function renderWorkHoursGrid() {
+  const grid = document.getElementById("workHoursGrid");
+  if (!grid) {
+    return;
+  }
+
+  workHoursSettings = migrateWorkHoursSettings(
+    collectWorkHoursFromDom(),
+    worldClockLocations
+  );
+  grid.innerHTML = "";
+
+  worldClockLocations.forEach(function (location) {
+    const hours = workHoursSettings[location.id] || defaultWorkHours();
+    const item = document.createElement("div");
+    item.className = "work-hour-item";
+    item.innerHTML =
+      '<div class="timezone-header">' +
+      "<label>" +
+      escapeHtml(location.label) +
+      "</label>" +
+      '<button type="button" class="reset-timezone-btn" data-timezone="' +
+      escapeHtml(location.id) +
+      '">' +
+      escapeHtml(chrome.i18n.getMessage("optionsResetButton") || "Reset") +
+      "</button>" +
+      "</div>" +
+      '<div class="time-inputs">' +
+      '<input type="time" id="workHours' +
+      escapeHtml(location.id) +
+      'Start" value="' +
+      escapeHtml(hours.start) +
+      '" />' +
+      "<span>to</span>" +
+      '<input type="time" id="workHours' +
+      escapeHtml(location.id) +
+      'End" value="' +
+      escapeHtml(hours.end) +
+      '" />' +
+      "</div>";
+    grid.appendChild(item);
+  });
+}
+
+function updateAddWorldClockVisibility() {
+  const addSection = document.getElementById("addWorldClockSection");
+  if (!addSection) {
+    return;
+  }
+
+  if (canAddWorldClock(worldClockLocations)) {
+    addSection.classList.remove("hidden");
+  } else {
+    addSection.classList.add("hidden");
+  }
+}
+
+function addWorldClock() {
+  if (!canAddWorldClock(worldClockLocations)) {
+    return;
+  }
+
+  collectWorldClockEdits();
+  workHoursSettings = collectWorkHoursFromDom();
+  const location = locationFromTimezone(nextAvailableTimezone(worldClockLocations));
+  worldClockLocations.push(location);
+  workHoursSettings[location.id] = defaultWorkHours();
+  renderWorldClockLocations();
+  renderWorkHoursGrid();
+}
+
+function removeWorldClock(clockId) {
+  if (!canRemoveWorldClock(worldClockLocations)) {
+    return;
+  }
+
+  collectWorldClockEdits();
+  workHoursSettings = collectWorkHoursFromDom();
+  worldClockLocations = worldClockLocations.filter(function (location) {
+    return location.id !== clockId;
+  });
+  delete workHoursSettings[clockId];
+  renderWorldClockLocations();
+  renderWorkHoursGrid();
+}
+
+function swapWorldClockTimezone(clockId, rawValue) {
+  const location = worldClockLocations.find(function (item) {
+    return item.id === clockId;
+  });
+  if (!location) {
+    return;
+  }
+
+  const timezone = parseTimezoneInput(rawValue);
+  if (!timezone) {
+    renderWorldClockLocations();
+    return;
+  }
+
+  workHoursSettings = collectWorkHoursFromDom();
+  const swapped = locationFromTimezone(timezone, location.id);
+  location.timezone = swapped.timezone;
+  location.label = swapped.label;
+  location.flag = swapped.flag;
+  renderWorldClockLocations();
+  renderWorkHoursGrid();
+}
+
+function initWorldClockControls() {
+  const addButton = document.getElementById("addWorldClock");
+  if (addButton) {
+    addButton.addEventListener("click", addWorldClock);
+  }
+
+  const list = document.getElementById("worldClockLocationsList");
+  if (list) {
+    list.addEventListener("click", function (event) {
+      const button = event.target.closest(".remove-world-clock-btn");
+      if (!button || button.disabled) {
+        return;
+      }
+      removeWorldClock(button.getAttribute("data-clock-id"));
+    });
+
+    list.addEventListener("focusin", function (event) {
+      const search = event.target.closest(".world-clock-timezone-search");
+      if (!search) {
+        return;
+      }
+      const picker = search.closest(".world-clock-timezone-picker");
+      search.select();
+      openTimezoneMenu(picker);
+    });
+
+    list.addEventListener("input", function (event) {
+      const search = event.target.closest(".world-clock-timezone-search");
+      if (!search) {
+        return;
+      }
+      renderTimezoneMenu(
+        search.closest(".world-clock-timezone-picker"),
+        search.value
+      );
+    });
+
+    list.addEventListener("click", function (event) {
+      const option = event.target.closest(".world-clock-timezone-option");
+      if (!option) {
+        return;
+      }
+      const picker = option.closest(".world-clock-timezone-picker");
+      swapWorldClockTimezone(
+        picker.getAttribute("data-clock-id"),
+        option.getAttribute("data-timezone")
+      );
+    });
+
+    list.addEventListener("keydown", function (event) {
+      const search = event.target.closest(".world-clock-timezone-search");
+      if (!search) {
+        return;
+      }
+
+      const picker = search.closest(".world-clock-timezone-picker");
+      const menu = picker.querySelector(".world-clock-timezone-menu");
+      const options = menu
+        ? [...menu.querySelectorAll(".world-clock-timezone-option")]
+        : [];
+      const activeIndex = options.findIndex(function (option) {
+        return option.classList.contains("active");
+      });
+
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        if (menu.hidden) {
+          openTimezoneMenu(picker);
+          return;
+        }
+        if (options.length === 0) {
+          return;
+        }
+        const nextIndex =
+          event.key === "ArrowDown"
+            ? Math.min(options.length - 1, activeIndex + 1)
+            : Math.max(0, activeIndex - 1);
+        options.forEach(function (option) {
+          option.classList.remove("active");
+        });
+        options[nextIndex].classList.add("active");
+        options[nextIndex].scrollIntoView({ block: "nearest" });
+      } else if (event.key === "Enter") {
+        const active = options[activeIndex] || options[0];
+        if (active) {
+          event.preventDefault();
+          swapWorldClockTimezone(
+            picker.getAttribute("data-clock-id"),
+            active.getAttribute("data-timezone")
+          );
+        }
+      } else if (event.key === "Escape") {
+        closeTimezoneMenus();
+      }
+    });
+  }
+
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest(".world-clock-timezone-picker")) {
+      closeTimezoneMenus();
+    }
+  });
+
+  const workHoursGrid = document.getElementById("workHoursGrid");
+  if (workHoursGrid) {
+    workHoursGrid.addEventListener("click", function (event) {
+      const button = event.target.closest(".reset-timezone-btn");
+      if (!button) {
+        return;
+      }
+      resetTimezoneHours(button.getAttribute("data-timezone"));
+    });
   }
 }
 

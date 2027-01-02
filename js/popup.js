@@ -7,6 +7,10 @@ import {
   previewTicket,
   submitTicket,
 } from "./main.js";
+import {
+  escapeHtml,
+  normalizeWorldClockLocations,
+} from "./worldClock.js";
 
 /*eslint-env es6*/
 const form = document.getElementById("ticket-form");
@@ -315,6 +319,27 @@ function addClass(el, className) {
   document.querySelector(".selected > a").focus();
 }
 
+function renderWorldClocks(locations) {
+  const container = document.getElementById("clock-container");
+  if (!container) {
+    return;
+  }
+
+  container.innerHTML = "";
+  locations.forEach(function (location) {
+    const clock = document.createElement("div");
+    clock.className = "clock";
+    clock.setAttribute("data-timezone", location.timezone);
+    clock.setAttribute("data-location", location.id);
+    const flagPrefix = location.flag ? escapeHtml(location.flag) + " " : "";
+    clock.innerHTML =
+      flagPrefix +
+      escapeHtml(location.label) +
+      ' - <span></span><span class="work-indicator" style="display: none;">🏢</span><span class="off-hours-indicator" style="display: none;">😴</span>';
+    container.appendChild(clock);
+  });
+}
+
 function searchClocks() {
   document.querySelectorAll(".clock").forEach((item) => {
     const timezone = {
@@ -337,6 +362,7 @@ function checkWorldClock() {
     const WORLD_CLOCK = items.useWorldClock;
 
     if (WORLD_CLOCK) {
+      renderWorldClocks(normalizeWorldClockLocations(items.worldClockLocations));
       searchClocks();
       document.getElementById("clock-container").hidden = false;
     }

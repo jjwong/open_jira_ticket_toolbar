@@ -1187,3 +1187,102 @@ button:focus {
   color: #1e3a8a;
   font-weight: 600;
 }
+
+.world-clock-locations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.world-clock-location-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 160px) 1fr auto;
+  gap: 10px;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.world-clock-location-label {
+  font-weight: 600;
+  color: #1a1a1a;
+  font-size: 0.95rem;
+}
+
+.world-clock-timezone-picker {
+  position: relative;
+  width: 100%;
+}
+
+.world-clock-timezone-search {
+  width: 100%;
+  padding: 8px 10px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-family: inherit;
+  background: #ffffff;
+  color: #1a1a1a;
+}
+
+.world-clock-timezone-search:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  outline: none;
+}
+
+.world-clock-timezone-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 30;
+  max-height: 240px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #dbe3ee;
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+}
+
+.world-clock-timezone-option {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  background: #ffffff;
+  color: #1a1a1a;
+  text-align: left;
+  font-size: 0.82rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.world-clock-timezone-option:hover,
+.world-clock-timezone-option.active {
+  background: #eff6ff;
+}
+
+.world-clock-timezone-option.selected {
+  font-weight: 600;
+}
+
+.world-clock-timezone-empty {
+  padding: 10px;
+  color: #6b7280;
+  font-size: 0.82rem;
+}
+
+.remove-world-clock-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .world-clock-location-row {
+    grid-template-columns: 1fr;
+  }
+}
