@@ -67,6 +67,14 @@
         "message": "Save",
         "description": "Options Save Button"
     },
+    "optionsUnsavedChangesWarning": {
+        "message": "You have unsaved changes. Save before leaving this page.",
+        "description": "Warning shown when options have been edited but not saved"
+    },
+    "optionsUnsavedChangesLeave": {
+        "message": "You have unsaved changes. If you leave, those changes will be lost.",
+        "description": "Browser prompt when leaving the options page with unsaved changes"
+    },
     "optionsSuccess": {
         "message": "Success!",
         "description": "Success text"

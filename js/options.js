@@ -16,6 +16,8 @@ import {
 
 let worldClockLocations = cloneDefaultLocations();
 let workHoursSettings = migrateWorkHoursSettings(null, worldClockLocations);
+let savedOptionsSnapshot = "";
+let optionsTrackingReady = false;
 
 const OPTIONS_NEED_URL = "OPTIONS_NEED_URL";
 const OPTIONS_NEED_HTTP = "OPTIONS_NEED_HTTP";
@@ -242,6 +244,115 @@ function sanitizeProject(element_id, project_tracker_id) {
 function isBlank(string) {
   var trimString = string.trim();
   return !trimString || 0 === trimString.length;
+}
+
+function readOptionValue(id) {
+  const field = document.getElementById(id);
+  if (!field) {
+    return "";
+  }
+  if (field.type === "checkbox") {
+    return field.checked;
+  }
+  return field.value;
+}
+
+function collectOptionsSnapshot() {
+  const slotValues = {};
+  PROJECT_SLOTS.forEach(function (slot) {
+    slotValues[slot.urlInput] = readOptionValue(slot.urlInput);
+    slotValues[slot.projectInput] = readOptionValue(slot.projectInput);
+  });
+
+  return JSON.stringify({
+    slots: slotValues,
+    extraSlots: getVisibleExtraSlots(),
+    worldClock: readOptionValue("worldClock"),
+    workHours: readOptionValue("workHours"),
+    fiscalQuarter: readOptionValue("fiscalQuarter"),
+    historyPreference: readOptionValue("historyPreference"),
+    allowUnderscores: readOptionValue("allowUnderscores"),
+    optionsLink: readOptionValue("optionsLink"),
+    primaryProjectColor: readOptionValue("primaryProjectColor"),
+    secondaryProjectColor: readOptionValue("secondaryProjectColor"),
+    primaryProjectTextColor: readOptionValue("primaryProjectTextColor"),
+    secondaryProjectTextColor: readOptionValue("secondaryProjectTextColor"),
+    workingDays: {
+      monday: readOptionValue("workDayMonday"),
+      tuesday: readOptionValue("workDayTuesday"),
+      wednesday: readOptionValue("workDayWednesday"),
+      thursday: readOptionValue("workDayThursday"),
+      friday: readOptionValue("workDayFriday"),
+      saturday: readOptionValue("workDaySaturday"),
+      sunday: readOptionValue("workDaySunday"),
+    },
+    worldClockLocations: worldClockLocations,
+    worldClockSearches: [...document.querySelectorAll(".world-clock-timezone-search")].map(
+      function (input) {
+        return input.value;
+      }
+    ),
+    workHoursSettings: collectWorkHoursFromDom(),
+  });
+}
+
+function hasUnsavedOptions() {
+  return (
+    optionsTrackingReady &&
+    savedOptionsSnapshot !== "" &&
+    collectOptionsSnapshot() !== savedOptionsSnapshot
+  );
+}
+
+function refreshUnsavedState() {
+  const warning = document.getElementById("unsavedChangesWarning");
+  if (!warning) {
+    return;
+  }
+  warning.hidden = !hasUnsavedOptions();
+}
+
+function markOptionsSaved() {
+  savedOptionsSnapshot = collectOptionsSnapshot();
+  optionsTrackingReady = true;
+  refreshUnsavedState();
+}
+
+function updateSavedColorSnapshot() {
+  if (!savedOptionsSnapshot) {
+    return;
+  }
+
+  const saved = JSON.parse(savedOptionsSnapshot);
+  saved.primaryProjectColor = readOptionValue("primaryProjectColor");
+  saved.secondaryProjectColor = readOptionValue("secondaryProjectColor");
+  saved.primaryProjectTextColor = readOptionValue("primaryProjectTextColor");
+  saved.secondaryProjectTextColor = readOptionValue("secondaryProjectTextColor");
+  savedOptionsSnapshot = JSON.stringify(saved);
+}
+
+function handleOptionsBeforeUnload(event) {
+  if (!hasUnsavedOptions()) {
+    return;
+  }
+
+  const message =
+    chrome.i18n.getMessage("optionsUnsavedChangesLeave") ||
+    "You have unsaved changes. If you leave, those changes will be lost.";
+  event.preventDefault();
+  event.returnValue = message;
+  return message;
+}
+
+function initUnsavedChangesWarning() {
+  const form = document.querySelector(".options-form");
+  if (form) {
+    form.addEventListener("input", refreshUnsavedState);
+    form.addEventListener("change", refreshUnsavedState);
+  }
+
+  window.addEventListener("beforeunload", handleOptionsBeforeUnload);
+  refreshUnsavedState();
 }
 
 // Saves options to chrome.storage.sync.
@@ -487,6 +598,7 @@ function restore_options() {
 
       // Handle work hours dependency on world clock
       updateWorkHoursVisibility(items.useWorldClock);
+      markOptionsSaved();
     }
   );
   retrieveUsageOptionDisplay();
@@ -562,6 +674,7 @@ window.onload = function () {
   initJiraConfigControls();
   initScrollIndicator();
   initTicketUrlPaste();
+  initUnsavedChangesWarning();
 
   // Add event listeners to clear error highlighting when user starts typing
   const inputFields = getAllProjectInputIds();
@@ -650,6 +763,7 @@ function applyPastedTicketUrl(urlInputId, projectInputId) {
   }
   urlInput.value = parsed.url;
   document.getElementById(projectInputId).value = parsed.project;
+  refreshUnsavedState();
 }
 
 function initTicketUrlPaste() {
@@ -698,6 +812,8 @@ function resetColors() {
     },
     function () {
       showSuccessText();
+      updateSavedColorSnapshot();
+      refreshUnsavedState();
     }
   );
 }
@@ -782,6 +898,7 @@ function updateWorkHoursVisibility(worldClockEnabled) {
       worldClockLocationsSection.style.display = "none";
     }
   }
+  refreshUnsavedState();
 }
 
 // Function to reset timezone hours to default (9 AM to 5 PM)
@@ -793,6 +910,7 @@ function resetTimezoneHours(timezone) {
     startInput.value = "09:00";
     endInput.value = "17:00";
     workHoursSettings[timezone] = defaultWorkHours();
+    refreshUnsavedState();
     
     // Add a brief visual feedback
     startInput.style.backgroundColor = "#f0f9ff";
@@ -1051,6 +1169,7 @@ function addWorldClock() {
   workHoursSettings[location.id] = defaultWorkHours();
   renderWorldClockLocations();
   renderWorkHoursGrid();
+  refreshUnsavedState();
 }
 
 function removeWorldClock(clockId) {
@@ -1066,6 +1185,7 @@ function removeWorldClock(clockId) {
   delete workHoursSettings[clockId];
   renderWorldClockLocations();
   renderWorkHoursGrid();
+  refreshUnsavedState();
 }
 
 function swapWorldClockTimezone(clockId, rawValue) {
@@ -1079,6 +1199,7 @@ function swapWorldClockTimezone(clockId, rawValue) {
   const timezone = parseTimezoneInput(rawValue);
   if (!timezone) {
     renderWorldClockLocations();
+    refreshUnsavedState();
     return;
   }
 
@@ -1089,6 +1210,7 @@ function swapWorldClockTimezone(clockId, rawValue) {
   location.flag = swapped.flag;
   renderWorldClockLocations();
   renderWorkHoursGrid();
+  refreshUnsavedState();
 }
 
 function initWorldClockControls() {
@@ -1304,6 +1426,7 @@ function addJiraConfig() {
     }
   }
   updateAddJiraConfigVisibility();
+  refreshUnsavedState();
 }
 
 function removeJiraConfig(removedSlot) {
@@ -1334,6 +1457,7 @@ function removeJiraConfig(removedSlot) {
   });
 
   updateAddJiraConfigVisibility();
+  refreshUnsavedState();
 }
 
 function restoreExtraJiraConfigs(items) {

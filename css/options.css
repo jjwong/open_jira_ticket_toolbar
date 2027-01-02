@@ -473,6 +473,22 @@ input[type="text"]::placeholder {
   }
 }
 
+.unsaved-changes-warning {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #9a3412;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.unsaved-changes-warning[hidden] {
+  display: none;
+}
+
 /* Save Button */
 #save {
   background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
