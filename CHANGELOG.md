@@ -1,10 +1,11 @@
 # Changelog
-* Unreleased
+* 3.6.0
 	* Choose, add, and remove world clock locations from options
 	* Pick each world clock timezone from a dropdown
 	* Search world clock timezones by city, country, or abbreviation such as EST
 	* Warn when leaving options with unsaved changes
 	* Reset world clock locations to the original timezones
+	* Fill the Jira site and project from any pasted Jira page or ticket link
 * 3.5.0
 	* Use one ticket parser for the popup and the address bar
 	* Open a typed project key on the site configured for that project

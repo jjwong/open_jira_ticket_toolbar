@@ -47,6 +47,14 @@
         "message": "Default Project",
         "description": "Default Project label"
     },
+    "optionsJiraUrlPlaceholder": {
+        "message": "https://yourcompany.atlassian.net or a Jira link",
+        "description": "Placeholder for a Jira site URL field"
+    },
+    "optionsJiraUrlHint": {
+        "message": "Paste any Jira page or ticket link. The site and project are filled in.",
+        "description": "Hint under the Jira URL field"
+    },
     "optionsPreviewLabel": {
         "message": "Preview",
         "description": "Preview label"

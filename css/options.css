@@ -223,11 +223,16 @@ input[type="text"]::placeholder {
   transform: translateY(0);
 }
 
-.add-config-hint {
+.add-config-hint,
+.jira-url-hint {
   display: block;
   margin-top: 8px;
   font-size: 0.85rem;
   color: #6b7280;
+}
+
+.jira-url-hint {
+  margin-top: 6px;
 }
 
 .remove-config-button {

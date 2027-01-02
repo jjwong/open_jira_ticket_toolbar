@@ -3,6 +3,7 @@ import {
   formTicketURL,
   historyEntries,
   historyHref,
+  normalizeJiraSiteInput,
   parseTicketUrl,
   rememberTicket,
   resolveForAddressBar,
@@ -373,6 +374,45 @@ describe("ticket resolution", function () {
     it("splits a pasted ticket URL into site and project", function () {
       expect(parseTicketUrl("https://b.atlassian.net/browse/OPS-45")).toEqual({
         url: SITE_B,
+        project: "OPS",
+      });
+    });
+
+    it("fills the site and project from common Jira links", function () {
+      expect(normalizeJiraSiteInput("b.atlassian.net")).toEqual({
+        url: SITE_B,
+        project: null,
+      });
+      expect(
+        normalizeJiraSiteInput(
+          "https://b.atlassian.net/jira/software/projects/OPS/boards/12"
+        )
+      ).toEqual({
+        url: SITE_B,
+        project: "OPS",
+      });
+      expect(
+        normalizeJiraSiteInput("https://b.atlassian.net/issues/OPS-45?src=conf")
+      ).toEqual({
+        url: SITE_B,
+        project: "OPS",
+      });
+      expect(
+        normalizeJiraSiteInput(
+          "https://jira.example.com/jira/browse/OPS-45"
+        )
+      ).toEqual({
+        url: "https://jira.example.com/jira",
+        project: "OPS",
+      });
+      expect(normalizeJiraSiteInput("https://jira.example.com/jira")).toEqual({
+        url: "https://jira.example.com/jira",
+        project: null,
+      });
+      expect(
+        parseTicketUrl("https://jira.example.com/jira/browse/OPS-45")
+      ).toEqual({
+        url: "https://jira.example.com/jira",
         project: "OPS",
       });
     });

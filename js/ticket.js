@@ -363,18 +363,133 @@ function validateProjectKey(raw, allowUnderscores) {
   return { ok: true, key };
 }
 
-function parseTicketUrl(raw) {
-  const text = String(raw || "").trim();
-  const match = text.match(
-    /^(https?:\/\/[^/\s]+)(?:\/[^\s]*)?\/browse\/([A-Za-z][A-Za-z0-9_]*)-\d+/i
+const CLOUD_JIRA_HOST = /(^|\.)(atlassian\.net|atlassian\.com|jira\.com)$/i;
+
+const JIRA_APP_PATH_MARKERS = [
+  "/browse/",
+  "/projects/",
+  "/issues/",
+  "/secure/",
+  "/plugins/",
+  "/servicedesk/",
+  "/rest/",
+  "/login.jsp",
+  "/default.jsp",
+  "/jira/software",
+  "/jira/core",
+  "/jira/your-work",
+  "/jira/people",
+  "/jira/settings",
+  "/jira/dashboards",
+  "/jira/plans",
+  "/jira/polaris",
+  "/jira/servicedesk",
+];
+
+function withJiraScheme(text) {
+  if (/^https?:\/\//i.test(text)) {
+    return text;
+  }
+  if (/^\/\//.test(text)) {
+    return "https:" + text;
+  }
+  if (
+    /^[a-z0-9.-]+(?::\d+)?(?:[/?#].*)?$/i.test(text) &&
+    (text.includes(".") || /^localhost(?::\d+)?(?:[/?#].*)?$/i.test(text))
+  ) {
+    return "https://" + text;
+  }
+  return null;
+}
+
+function jiraAppPathIndex(pathname, hostname) {
+  const path = pathname.toLowerCase();
+  let index = -1;
+
+  JIRA_APP_PATH_MARKERS.forEach(function (marker) {
+    const found = path.indexOf(marker);
+    if (found !== -1 && (index === -1 || found < index)) {
+      index = found;
+    }
+  });
+
+  if (CLOUD_JIRA_HOST.test(hostname)) {
+    const cloudApp = path.search(/\/jira(?:\/|$)/);
+    if (cloudApp !== -1 && (index === -1 || cloudApp < index)) {
+      index = cloudApp;
+    }
+  }
+
+  return index;
+}
+
+function projectFromJiraLocation(pathname, search) {
+  const path = String(pathname || "");
+  const patterns = [
+    /\/browse\/([A-Za-z][A-Za-z0-9_]*)-\d+/i,
+    /\/issues\/([A-Za-z][A-Za-z0-9_]*)-\d+/i,
+    /\/projects\/([A-Za-z][A-Za-z0-9_]*)(?:\/|$)/i,
+    /\/servicedesk\/projects\/([A-Za-z][A-Za-z0-9_]*)(?:\/|$)/i,
+  ];
+
+  for (let i = 0; i < patterns.length; i++) {
+    const match = path.match(patterns[i]);
+    if (match) {
+      return match[1].toUpperCase();
+    }
+  }
+
+  const selected = String(search || "").match(
+    /[?&]selectedIssue=([A-Za-z][A-Za-z0-9_]*)-\d+/i
   );
-  if (!match) {
+  return selected ? selected[1].toUpperCase() : null;
+}
+
+function normalizeJiraSiteInput(raw) {
+  const text = String(raw || "").trim();
+  if (!text) {
     return null;
   }
+
+  const withScheme = withJiraScheme(text);
+  if (!withScheme) {
+    return null;
+  }
+
+  let parsed;
+  try {
+    parsed = new URL(withScheme);
+  } catch (error) {
+    return null;
+  }
+
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    return null;
+  }
+  if (!parsed.hostname) {
+    return null;
+  }
+
+  const markerIndex = jiraAppPathIndex(parsed.pathname, parsed.hostname);
+  let basePath =
+    markerIndex === -1 ? parsed.pathname : parsed.pathname.slice(0, markerIndex);
+  basePath = basePath.replace(/\/+$/, "");
+  if (basePath === "/") {
+    basePath = "";
+  }
+
   return {
-    url: match[1].replace(/\/+$/, ""),
-    project: match[2].toUpperCase(),
+    url: parsed.origin + basePath,
+    project: projectFromJiraLocation(parsed.pathname, parsed.search),
   };
+}
+
+function parseTicketUrl(raw) {
+  const parsed = normalizeJiraSiteInput(raw);
+  if (!parsed || !parsed.project) {
+    return null;
+  }
+  return parsed;
 }
 
 export {
@@ -395,5 +510,6 @@ export {
   rememberTicket,
   historyHref,
   validateProjectKey,
+  normalizeJiraSiteInput,
   parseTicketUrl,
 };

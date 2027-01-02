@@ -1,4 +1,4 @@
-import { parseTicketUrl, validateProjectKey } from "./ticket.js";
+import { normalizeJiraSiteInput, validateProjectKey } from "./ticket.js";
 import {
   canAddWorldClock,
   canRemoveWorldClock,
@@ -191,6 +191,7 @@ function setTicketPreview(string, color, element_id) {
 
 function sanitizeURL(element_id, project_tracker_id) {
   // We are only removing the trailing slash for now.
+  applyJiraSiteCleanup(element_id);
   var input_url = document.getElementById(element_id).value;
 
   // rule set 1 - unchanged, requirements are needed for default project
@@ -756,14 +757,33 @@ window.onload = function () {
   }
 };
 
-function applyPastedTicketUrl(urlInputId, projectInputId) {
+function slotForUrlInput(urlInputId) {
+  return PROJECT_SLOTS.find(function (slot) {
+    return slot.urlInput === urlInputId;
+  });
+}
+
+function applyJiraSiteCleanup(urlInputId, fillProject) {
+  var slot = slotForUrlInput(urlInputId);
   var urlInput = document.getElementById(urlInputId);
-  var parsed = parseTicketUrl(urlInput.value);
+  if (!slot || !urlInput) {
+    return;
+  }
+
+  var parsed = normalizeJiraSiteInput(urlInput.value);
   if (!parsed) {
     return;
   }
+
   urlInput.value = parsed.url;
-  document.getElementById(projectInputId).value = parsed.project;
+  if (parsed.project && fillProject !== false) {
+    document.getElementById(slot.projectInput).value = parsed.project;
+  }
+  updateSlotPreview(slot.index);
+}
+
+function applyPastedTicketUrl(urlInputId) {
+  applyJiraSiteCleanup(urlInputId, true);
   refreshUnsavedState();
 }
 
@@ -775,11 +795,11 @@ function initTicketUrlPaste() {
     }
     urlInput.addEventListener("paste", function () {
       setTimeout(function () {
-        applyPastedTicketUrl(slot.urlInput, slot.projectInput);
+        applyPastedTicketUrl(slot.urlInput);
       }, 0);
     });
     urlInput.addEventListener("blur", function () {
-      applyPastedTicketUrl(slot.urlInput, slot.projectInput);
+      applyPastedTicketUrl(slot.urlInput);
     });
   });
 }
